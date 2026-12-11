@@ -62,31 +62,18 @@ The application functions as a smart, stateful assistant:
 
 ## 🏗️ Architecture
 
+```mermaid
+flowchart TB
+    subgraph Client["Client (Browser)"]
+        UI["React UI (TanStack Router & Query)"] <--> Worker["Web Worker AI Engine"]
+        UI <--> LS["LocalStorage (Profile & Progress)"]
+    end
+    UI --> Firebase["Firebase Suite (Auth · Firestore · Storage · Analytics · FCM · Remote Config)"]
+    Worker --> Gemini["Google Gemini 2.0 Flash API (Primary Cloud Inference)"]
+    Gemini -->|Fallback| Rules["Local 6-Rule Decision Engine"]
 ```
-┌─────────────────────────────────────────────────────────┐
-│                      Client (Browser)                    │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────────┐  │
-│  │  React UI   │  │  Web Worker  │  │  LocalStorage  │  │
-│  │  (TanStack) │◄─┤  AI Engine   │  │  (Profile/     │  │
-│  │             │  │              │  │   Progress)    │  │
-│  └──────┬──────┘  └──────┬───────┘  └────────────────┘  │
-│         │                │                               │
-└─────────┼────────────────┼───────────────────────────────┘
-          │                │
-    ┌─────▼──────┐   ┌─────▼──────┐
-    │  Firebase   │   │  Gemini    │
-    │  Suite      │   │  API       │
-    │ ─ Auth      │   │  (Cloud    │
-    │ ─ Firestore │   │   Inference│
-    │ ─ Storage   │   │   Primary) │
-    │ ─ Analytics │   └─────┬──────┘
-    │ ─ FCM       │         │
-    │ ─ Remote    │   ┌─────▼──────┐
-    │   Config    │   │  Local Rule│
-    └─────────────┘   │  Engine    │
-                      │  (Fallback)│
-                      └────────────┘
-```
+
+*(See [ARCHITECTURE.md](./ARCHITECTURE.md) and [TESTING.md](./TESTING.md) for deep technical documentation.)*
 
 ---
 
@@ -179,4 +166,25 @@ VITE_FIREBASE_VAPID_KEY=...
 
 ---
 
-_Created for the Prompt Wars Challenge — Final Submission State._
+---
+
+## Screenshots
+
+No screenshots are currently committed in this repository; see the live Cloud Run demo at [vote-route-444118208432.asia-south1.run.app](https://vote-route-444118208432.asia-south1.run.app).
+
+---
+
+## 🔮 Future Enhancements
+
+- Connect live state-by-state ECI polling schedule webhooks for automated deadline updates.
+- Add offline PWA caching for low-connectivity rural polling assistance.
+- Expand multilingual audio walkthroughs beyond English, Hindi, Marathi, and Bengali.
+
+---
+
+## 👤 Author & License
+
+- **Author:** [Shivansh Mishra](https://github.com/sirshivansh)
+- **License:** [MIT](./LICENSE)
+- *Created for the Prompt Wars Challenge — Final Submission State.*
+
