@@ -6,6 +6,8 @@ VoteRoute is a high-fidelity, AI-driven civic dashboard designed to help citizen
 
 **URL:** [https://vote-route-444118208432.asia-south1.run.app](https://vote-route-444118208432.asia-south1.run.app)
 
+> _Note: The Google Cloud Run URL may return 503 when the service is paused or billing is inactive. See **Deployment & Verification** below to run locally or redeploy to Cloud Run._
+
 ---
 
 ## 🏛️ Vertical: Civic Tech & Election Assistance
@@ -163,8 +165,6 @@ VITE_GEMINI_API_KEY=...
 VITE_GOOGLE_MAPS_API_KEY=...
 VITE_FIREBASE_VAPID_KEY=...
 ```
-
----
 
 ---
 

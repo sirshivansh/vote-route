@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { dirname, resolve, join, extname } from "node:path";
+import { dirname, resolve, join, extname, sep } from "node:path";
 import { createReadStream, existsSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -57,7 +57,8 @@ const server = createServer((req, res) => {
   const possibleFile = join(clientPath, urlPath);
 
   // Security: Prevent path traversal attacks by ensuring resolved path stays within clientPath
-  if (!possibleFile.startsWith(clientPath)) {
+  const resolvedFile = resolve(possibleFile);
+  if (resolvedFile !== clientPath && !resolvedFile.startsWith(clientPath + sep)) {
     res.writeHead(403, { "Content-Type": "text/plain" });
     res.end("Forbidden");
     return;
