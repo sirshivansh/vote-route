@@ -4,9 +4,7 @@ VoteRoute is a high-fidelity, AI-driven civic dashboard designed to help citizen
 
 ## 🚀 Live Demo
 
-**URL:** [https://vote-route-444118208432.asia-south1.run.app](https://vote-route-444118208432.asia-south1.run.app)
-
-> _Note: The Google Cloud Run URL may return 503 when the service is paused or billing is inactive. See **Deployment & Verification** below to run locally or redeploy to Cloud Run._
+**URL:** [https://vote-route.onrender.com/](https://vote-route.onrender.com/) *(hosted on Render free tier — may take ~30s to wake on cold start)*
 
 ---
 
@@ -170,7 +168,7 @@ VITE_FIREBASE_VAPID_KEY=...
 
 ## Screenshots
 
-No screenshots are currently committed in this repository; see the live Cloud Run demo at [vote-route-444118208432.asia-south1.run.app](https://vote-route-444118208432.asia-south1.run.app).
+No screenshots are currently committed in this repository; see the live demo at [vote-route.onrender.com](https://vote-route.onrender.com/).
 
 ---
 
