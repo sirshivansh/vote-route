@@ -7,7 +7,17 @@ vi.mock("firebase/app", () => ({
 
 vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => ({ currentUser: { uid: "test-user-123" } })),
+  GoogleAuthProvider: class MockGoogleAuthProvider {
+    setCustomParameters = vi.fn();
+  },
   signInAnonymously: vi.fn().mockResolvedValue({ user: { uid: "anon-123" } }),
+  signInWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { uid: "email-123" } }),
+  createUserWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { uid: "new-123" } }),
+  signInWithPopup: vi.fn().mockResolvedValue({ user: { uid: "google-123" } }),
+  signOut: vi.fn().mockResolvedValue(undefined),
+  sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
+  updateProfile: vi.fn().mockResolvedValue(undefined),
+  onAuthStateChanged: vi.fn(() => vi.fn()),
 }));
 
 vi.mock("firebase/firestore", () => ({
@@ -48,7 +58,13 @@ vi.mock("firebase/performance", () => ({
   getPerformance: vi.fn(() => ({})),
 }));
 
-import { logInteraction, logMilestoneEvent, getSystemStatus } from "./firebase";
+import {
+  logInteraction,
+  logMilestoneEvent,
+  getSystemStatus,
+  getAuthErrorMessage,
+  isProviderDisabledError,
+} from "./firebase";
 
 describe("Firebase Service", () => {
   beforeEach(() => {
@@ -100,5 +116,16 @@ describe("Firebase Service", () => {
     };
     // Should not throw
     await expect(logInteraction("failing query", decision)).resolves.not.toThrow();
+  });
+
+  it("maps Firebase Auth error codes to friendly messages", () => {
+    expect(getAuthErrorMessage({ code: "auth/invalid-credential" })).toMatch(
+      /invalid email or password/i,
+    );
+    expect(getAuthErrorMessage({ code: "auth/email-already-in-use" })).toMatch(/already exists/i);
+    expect(getAuthErrorMessage({ code: "auth/weak-password" })).toMatch(/at least 6/i);
+    expect(getAuthErrorMessage({ code: "auth/operation-not-allowed" })).toMatch(/not enabled/i);
+    expect(isProviderDisabledError({ code: "auth/operation-not-allowed" })).toBe(true);
+    expect(isProviderDisabledError({ code: "auth/invalid-credential" })).toBe(false);
   });
 });

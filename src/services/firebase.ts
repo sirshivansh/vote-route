@@ -1,5 +1,17 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously } from "firebase/auth";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  sendPasswordResetEmail,
+  updateProfile,
+  onAuthStateChanged,
+  type User,
+} from "firebase/auth";
 import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { getAnalytics, logEvent, isSupported } from "firebase/analytics";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -28,9 +40,30 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const remoteConfig = getRemoteConfig(app);
+
+/**
+ * Returns true when the core Firebase client env vars are configured.
+ */
+export function isFirebaseConfigured(): boolean {
+  const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+  const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
+  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+  const appId = import.meta.env.VITE_FIREBASE_APP_ID;
+  return Boolean(
+    apiKey &&
+    apiKey !== "your_api_key_here" &&
+    authDomain &&
+    projectId &&
+    projectId !== "your_project_id" &&
+    appId &&
+    appId !== "your_app_id",
+  );
+}
 
 // Initialize Analytics only on the client
 export let analytics: Analytics | null = null;
@@ -76,6 +109,117 @@ export async function logMilestoneEvent(stepId: string) {
     logger.info("☁️ System", `Analytics Event: milestone_completed (${stepId})`);
   }
 }
+
+/**
+ * Map Firebase Auth error codes to clear, user-friendly messages.
+ */
+export function getAuthErrorMessage(error: unknown): string {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code: unknown }).code)
+      : "";
+
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Invalid email or password. Please check your credentials and try again.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Try signing in instead.";
+    case "auth/weak-password":
+      return "Password is too weak. Please use at least 6 characters.";
+    case "auth/invalid-email":
+      return "Please enter a valid email address.";
+    case "auth/user-disabled":
+      return "This account has been disabled. Please contact support.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Please wait a few minutes before trying again.";
+    case "auth/network-request-failed":
+      return "Network error. Please check your internet connection and try again.";
+    case "auth/operation-not-allowed":
+      return "This sign-in method is not enabled yet in Firebase Authentication.";
+    case "auth/popup-closed-by-user":
+      return "Sign-in popup was closed before completing. Please try again.";
+    case "auth/popup-blocked":
+      return "Sign-in popup was blocked by your browser. Please allow popups and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized in Firebase Authentication settings.";
+    case "auth/account-exists-with-different-credential":
+      return "An account already exists with this email using a different sign-in method.";
+    case "auth/missing-password":
+      return "Please enter your password.";
+    default:
+      if (error instanceof Error && error.message) {
+        return error.message;
+      }
+      return "Authentication failed. Please try again.";
+  }
+}
+
+/**
+ * Check if a Firebase Auth error indicates Google Sign-In is disabled in Firebase Console.
+ */
+export function isProviderDisabledError(error: unknown): boolean {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code: unknown }).code)
+      : "";
+  return code === "auth/operation-not-allowed";
+}
+
+/**
+ * Sign in an existing user with email and password.
+ */
+export async function signInWithEmail(email: string, password: string): Promise<User> {
+  const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+  logger.info("🔐 Auth", `Email sign-in succeeded: ${credential.user.uid}`);
+  return credential.user;
+}
+
+/**
+ * Create a new account with email and password, optionally setting displayName.
+ */
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+  displayName?: string,
+): Promise<User> {
+  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const trimmedName = displayName?.trim();
+  if (trimmedName) {
+    await updateProfile(credential.user, { displayName: trimmedName });
+  }
+  logger.info("🔐 Auth", `Account created: ${credential.user.uid}`);
+  return credential.user;
+}
+
+/**
+ * Sign in with Google popup.
+ */
+export async function signInWithGoogle(): Promise<User> {
+  const credential = await signInWithPopup(auth, googleProvider);
+  logger.info("🔐 Auth", `Google sign-in succeeded: ${credential.user.uid}`);
+  return credential.user;
+}
+
+/**
+ * Send a password reset email.
+ */
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+  logger.info("🔐 Auth", `Password reset email sent to ${email.trim()}`);
+}
+
+/**
+ * Sign out the current user.
+ */
+export async function signOutUser(): Promise<void> {
+  await signOut(auth);
+  logger.info("🔐 Auth", "User signed out");
+}
+
+export { onAuthStateChanged };
+export type { User };
 
 /**
  * Initialize anonymous session for tracking.

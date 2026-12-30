@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ReadinessRouteImport } from './routes/readiness'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as DoneRouteImport } from './routes/done'
@@ -25,6 +27,11 @@ const TimelineRoute = TimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReadinessRoute = ReadinessRouteImport.update({
   id: '/readiness',
   path: '/readiness',
@@ -33,6 +40,11 @@ const ReadinessRoute = ReadinessRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JourneyRoute = JourneyRouteImport.update({
@@ -78,8 +90,10 @@ export interface FileRoutesByFullPath {
   '/done': typeof DoneRoute
   '/help': typeof HelpRoute
   '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/readiness': typeof ReadinessRoute
+  '/signup': typeof SignupRoute
   '/timeline': typeof TimelineRoute
   '/step/$stepId': typeof StepStepIdRoute
 }
@@ -90,8 +104,10 @@ export interface FileRoutesByTo {
   '/done': typeof DoneRoute
   '/help': typeof HelpRoute
   '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/readiness': typeof ReadinessRoute
+  '/signup': typeof SignupRoute
   '/timeline': typeof TimelineRoute
   '/step/$stepId': typeof StepStepIdRoute
 }
@@ -103,8 +119,10 @@ export interface FileRoutesById {
   '/done': typeof DoneRoute
   '/help': typeof HelpRoute
   '/journey': typeof JourneyRoute
+  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/readiness': typeof ReadinessRoute
+  '/signup': typeof SignupRoute
   '/timeline': typeof TimelineRoute
   '/step/$stepId': typeof StepStepIdRoute
 }
@@ -117,8 +135,10 @@ export interface FileRouteTypes {
     | '/done'
     | '/help'
     | '/journey'
+    | '/login'
     | '/profile'
     | '/readiness'
+    | '/signup'
     | '/timeline'
     | '/step/$stepId'
   fileRoutesByTo: FileRoutesByTo
@@ -129,8 +149,10 @@ export interface FileRouteTypes {
     | '/done'
     | '/help'
     | '/journey'
+    | '/login'
     | '/profile'
     | '/readiness'
+    | '/signup'
     | '/timeline'
     | '/step/$stepId'
   id:
@@ -141,8 +163,10 @@ export interface FileRouteTypes {
     | '/done'
     | '/help'
     | '/journey'
+    | '/login'
     | '/profile'
     | '/readiness'
+    | '/signup'
     | '/timeline'
     | '/step/$stepId'
   fileRoutesById: FileRoutesById
@@ -154,8 +178,10 @@ export interface RootRouteChildren {
   DoneRoute: typeof DoneRoute
   HelpRoute: typeof HelpRoute
   JourneyRoute: typeof JourneyRoute
+  LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   ReadinessRoute: typeof ReadinessRoute
+  SignupRoute: typeof SignupRoute
   TimelineRoute: typeof TimelineRoute
   StepStepIdRoute: typeof StepStepIdRoute
 }
@@ -167,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/timeline'
       fullPath: '/timeline'
       preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/readiness': {
@@ -181,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journey': {
@@ -242,8 +282,10 @@ const rootRouteChildren: RootRouteChildren = {
   DoneRoute: DoneRoute,
   HelpRoute: HelpRoute,
   JourneyRoute: JourneyRoute,
+  LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   ReadinessRoute: ReadinessRoute,
+  SignupRoute: SignupRoute,
   TimelineRoute: TimelineRoute,
   StepStepIdRoute: StepStepIdRoute,
 }

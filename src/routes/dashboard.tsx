@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { ReadinessRing } from "@/components/ReadinessRing";
 import { AssistantFab } from "@/components/AssistantFab";
 import { StepCard } from "@/components/StepCard";
@@ -51,7 +52,11 @@ export const Route = createFileRoute("/dashboard")({
       },
     ],
   }),
-  component: DashboardPage,
+  component: () => (
+    <ProtectedRoute>
+      <DashboardPage />
+    </ProtectedRoute>
+  ),
 });
 
 function DashboardPage() {

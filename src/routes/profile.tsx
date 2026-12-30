@@ -13,6 +13,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useAuth } from "@/lib/auth";
 import {
   useProfile,
   clearProfile,
@@ -32,11 +34,16 @@ export const Route = createFileRoute("/profile")({
       { name: "description", content: "Manage your VoteRoute profile, location and progress." },
     ],
   }),
-  component: ProfilePage,
+  component: () => (
+    <ProtectedRoute>
+      <ProfilePage />
+    </ProtectedRoute>
+  ),
 });
 
 function ProfilePage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { profile, hydrated, setProfile } = useProfile();
   const [age, setAge] = useState<number | "">("");
   const [state, setState] = useState("");
@@ -195,6 +202,18 @@ function ProfilePage() {
               Account
             </h2>
             <dl className="mt-3 space-y-2 text-sm">
+              {user?.email && (
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">Email</dt>
+                  <dd className="font-medium truncate">{user.email}</dd>
+                </div>
+              )}
+              {user?.displayName && (
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">Name</dt>
+                  <dd className="font-medium truncate">{user.displayName}</dd>
+                </div>
+              )}
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground inline-flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" /> Created

@@ -25,7 +25,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/preferences.tsx", "src/router.tsx"],
+    files: [
+      "src/components/ui/**/*.{ts,tsx}",
+      "src/lib/preferences.tsx",
+      "src/lib/auth.tsx",
+      "src/router.tsx",
+    ],
     rules: {
       "react-refresh/only-export-components": "off",
     },

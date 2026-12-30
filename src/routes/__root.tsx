@@ -105,6 +105,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AuthProvider } from "@/lib/auth";
 import { initAnalyticsSession } from "@/services/analytics";
 
 function RootComponent() {
@@ -112,8 +113,10 @@ function RootComponent() {
   return (
     <ErrorBoundary>
       <PreferencesProvider>
-        <Outlet />
-        <Toaster position="top-center" richColors closeButton />
+        <AuthProvider>
+          <Outlet />
+          <Toaster position="top-center" richColors closeButton />
+        </AuthProvider>
       </PreferencesProvider>
     </ErrorBoundary>
   );
