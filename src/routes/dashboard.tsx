@@ -288,14 +288,14 @@ function DashboardPage() {
             </div>
           </section>
 
-          {/* Nearby Polling Station */}
+          {/* Nearby Polling Stations & Venues */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Nearby Polling Station
+                Nearby Polling Stations &amp; Venues
               </h3>
               <span className="rounded-md border border-leaf/25 bg-leaf/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
-                Free Satellite · Leaflet
+                Live GPS · Esri Satellite
               </span>
             </div>
             <BoothMap city={profile?.city} />

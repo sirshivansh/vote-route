@@ -12,6 +12,7 @@ export interface SatelliteMapMarker {
   title: string;
   description?: string;
   badge?: string;
+  kind?: "booth" | "user";
 }
 
 interface SatelliteMapProps {
@@ -43,7 +44,23 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function buildPinIcon(L: typeof Leaflet, isActive: boolean): Leaflet.DivIcon {
+function buildPinIcon(
+  L: typeof Leaflet,
+  isActive: boolean,
+  kind: "booth" | "user" = "booth",
+): Leaflet.DivIcon {
+  if (kind === "user") {
+    return L.divIcon({
+      className: "voteroute-leaflet-user",
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14],
+      html: `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;" aria-hidden="true">
+        <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(37,99,235,0.32);animation:vr-user-ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+        <span style="position:relative;width:14px;height:14px;border-radius:9999px;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 1px 6px rgba(15,23,42,0.4);"></span>
+      </div>`,
+    });
+  }
   const fill = isActive ? "#1D4ED8" : "#059669";
   const ring = isActive ? "rgba(29,78,216,0.28)" : "rgba(5,150,105,0.24)";
   const size = isActive ? 34 : 28;
@@ -83,6 +100,7 @@ export function SatelliteMap({
   );
   const markerLayerRef = useRef<Leaflet.LayerGroup | null>(null);
   const markerInstancesRef = useRef<globalThis.Map<string, Leaflet.Marker>>(new globalThis.Map());
+  const markerKindsRef = useRef<globalThis.Map<string, "booth" | "user">>(new globalThis.Map());
   const markersSignatureRef = useRef<string>("");
   const onSelectRef = useRef(onSelectMarker);
   onSelectRef.current = onSelectMarker;
@@ -97,6 +115,9 @@ export function SatelliteMap({
 
   const centerLat = center[0];
   const centerLng = center[1];
+  const initialCenterRef = useRef<[number, number]>([centerLat, centerLng]);
+  const initialZoomRef = useRef<number>(zoom);
+  const initialLayerRef = useRef<MapLayerMode>(defaultLayer);
 
   useEffect(() => {
     const goOnline = () => {
@@ -131,8 +152,8 @@ export function SatelliteMap({
       }
 
       const map = L.map(containerRef.current, {
-        center: [centerLat, centerLng],
-        zoom,
+        center: initialCenterRef.current,
+        zoom: initialZoomRef.current,
         zoomControl: false,
         attributionControl: true,
       });
@@ -178,7 +199,7 @@ export function SatelliteMap({
         }
       });
 
-      (defaultLayer === "street" ? street : satellite).addTo(map);
+      (initialLayerRef.current === "street" ? street : satellite).addTo(map);
       const markerGroup = L.layerGroup().addTo(map);
 
       leafletRef.current = L;
@@ -211,7 +232,16 @@ export function SatelliteMap({
       markersSignatureRef.current = "";
       setReady(false);
     };
-  }, [centerLat, centerLng, zoom, defaultLayer, retryToken]);
+  }, [retryToken]);
+
+  // Recenter smoothly when center prop updates without recreating the map or dropping active layer
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (markers.length <= 1) {
+      map.setView([centerLat, centerLng], zoom, { animate: true });
+    }
+  }, [ready, centerLat, centerLng, zoom, markers.length]);
 
   // Switch active tile layer
   useEffect(() => {
@@ -237,36 +267,44 @@ export function SatelliteMap({
 
     group.clearLayers();
     markerInstancesRef.current.clear();
+    markerKindsRef.current.clear();
     const boundsPoints: Array<[number, number]> = [];
 
     for (const m of markers) {
+      const kind = m.kind ?? "booth";
       const leafletMarker = L.marker([m.lat, m.lng], {
-        icon: buildPinIcon(L, m.id === activeMarkerId),
+        icon: buildPinIcon(L, m.id === activeMarkerId, kind),
         title: m.title,
+        zIndexOffset: kind === "user" ? 1000 : m.id === activeMarkerId ? 500 : 0,
       });
 
       leafletMarker.bindTooltip(escapeHtml(m.title), {
         direction: "top",
-        offset: [0, -28],
+        offset: [0, kind === "user" ? -14 : -28],
       });
 
       const popupHtml = `<div style="font-family:Inter,system-ui,sans-serif;min-width:160px;">
-        ${m.badge ? `<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#059669;letter-spacing:0.04em;margin-bottom:2px;">${escapeHtml(m.badge)}</div>` : ""}
+        ${m.badge ? `<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${kind === "user" ? "#2563eb" : "#059669"};letter-spacing:0.04em;margin-bottom:2px;">${escapeHtml(m.badge)}</div>` : ""}
         <div style="font-size:13px;font-weight:600;color:#0f172a;">${escapeHtml(m.title)}</div>
         ${m.description ? `<div style="font-size:11px;color:#475569;margin-top:3px;line-height:1.4;">${escapeHtml(m.description)}</div>` : ""}
       </div>`;
       leafletMarker.bindPopup(popupHtml);
 
-      leafletMarker.on("click", () => {
-        onSelectRef.current?.(m);
-      });
+      if (kind === "booth") {
+        leafletMarker.on("click", () => {
+          onSelectRef.current?.(m);
+        });
+      }
 
       leafletMarker.addTo(group);
       markerInstancesRef.current.set(m.id, leafletMarker);
+      markerKindsRef.current.set(m.id, kind);
       boundsPoints.push([m.lat, m.lng]);
     }
 
-    const signature = markers.map((m) => `${m.id}:${m.lat},${m.lng}`).join("|");
+    const signature = markers
+      .map((m) => `${m.id}:${m.lat.toFixed(4)},${m.lng.toFixed(4)}`)
+      .join("|");
     if (signature !== markersSignatureRef.current) {
       markersSignatureRef.current = signature;
       if (fitBounds && boundsPoints.length > 1) {
@@ -283,7 +321,11 @@ export function SatelliteMap({
     const L = leafletRef.current;
     if (!ready || !L) return;
     markerInstancesRef.current.forEach((marker, id) => {
-      marker.setIcon(buildPinIcon(L, id === activeMarkerId));
+      const kind = markerKindsRef.current.get(id) ?? "booth";
+      marker.setIcon(buildPinIcon(L, id === activeMarkerId, kind));
+      if (kind === "booth") {
+        marker.setZIndexOffset(id === activeMarkerId ? 500 : 0);
+      }
     });
   }, [ready, activeMarkerId]);
 
@@ -307,6 +349,9 @@ export function SatelliteMap({
   }
 
   function handleRetry() {
+    initialCenterRef.current = [centerLat, centerLng];
+    initialZoomRef.current = zoom;
+    initialLayerRef.current = layer;
     setTileError(false);
     setRetryToken((n) => n + 1);
   }
