@@ -141,7 +141,7 @@ User Query → Web Worker → Predictor Engine
 2. **Journey Progress** → LocalStorage → `calcReadiness()` → ReadinessRing
 3. **AI Query** → Web Worker → Gemini API (cloud) || Rule Engine (local) → Chat UI + Firestore + Analytics
 4. **Milestone Events** → Firebase Analytics `logEvent()` + Firestore `analytics_events`
-5. **Document Uploads** → Firebase Storage (user-scoped path)
+5. **Document Uploads** → Disabled for Firebase Spark (free) compatibility (`storage.rules` kept dormant)
 6. **Theme** → Preferences Context → `document.documentElement.classList.toggle("dark")`
 
 ---

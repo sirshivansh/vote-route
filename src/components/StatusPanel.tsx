@@ -1,4 +1,4 @@
-import { Activity, ShieldCheck, Database, Zap } from "lucide-react";
+import { ShieldCheck, Database, Zap } from "lucide-react";
 import { getSystemStatus } from "@/services/firebase";
 import { useEffect, useState } from "react";
 
@@ -19,11 +19,6 @@ export function StatusPanel() {
         icon={<Database className="w-3 h-3" />}
         label="Firestore"
         active={status.firestore}
-      />
-      <StatusBadge
-        icon={<Activity className="w-3 h-3" />}
-        label="Storage"
-        active={status.storage}
       />
       <StatusBadge icon={<Zap className="w-3 h-3" />} label="AI Cloud" active={status.aiCloud} />
       <div className="text-[10px] font-mono text-muted-foreground ml-auto bg-muted/50 px-2 py-1 rounded border border-border">

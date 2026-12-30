@@ -52,7 +52,7 @@ The application functions as a smart, stateful assistant:
 | **AI Engine** | Google Gemini 2.0 Flash (Cloud) + Local Rule Engine (Fallback) |
 | **Auth**      | Firebase Anonymous Authentication                              |
 | **Database**  | Cloud Firestore (interaction logging)                          |
-| **Storage**   | Firebase Cloud Storage (document uploads)                      |
+| **Storage**   | Disabled for Firebase Spark (free) compatibility (`localStorage` only) |
 | **Config**    | Firebase Remote Config                                         |
 | **Messaging** | Firebase Cloud Messaging                                       |
 | **Analytics** | Firebase Analytics (milestone events)                          |
@@ -95,7 +95,7 @@ flowchart TB
 
 - **Firebase Auth**: Anonymous authentication for secure, privacy-preserving session tracking.
 - **Cloud Firestore**: Real-time logging of every AI interaction for auditability.
-- **Firebase Storage**: Secure document upload (ID proofs) with user-scoped access rules.
+- **Firebase Spark Compatibility**: Cloud Storage SDK initialization and document upload UI are intentionally removed so the app runs 100% on the free Firebase Spark plan. (`storage.rules` is kept dormant and does not need to be published unless file uploads are re-enabled later.)
 - **Firebase Remote Config**: Live A/B testing and feature flags without redeployment.
 - **Firebase Cloud Messaging**: Push notification infrastructure for election reminders.
 - **Firebase Analytics**: Custom event tracking for milestone completion.

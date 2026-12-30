@@ -35,13 +35,6 @@ vi.mock("firebase/analytics", () => ({
   isSupported: vi.fn().mockResolvedValue(false),
 }));
 
-vi.mock("firebase/storage", () => ({
-  getStorage: vi.fn(() => ({})),
-  ref: vi.fn(),
-  uploadBytes: vi.fn().mockResolvedValue({ ref: {} }),
-  getDownloadURL: vi.fn().mockResolvedValue("https://example.com/file.jpg"),
-}));
-
 vi.mock("firebase/remote-config", () => ({
   getRemoteConfig: vi.fn(() => ({
     settings: {},
@@ -96,7 +89,7 @@ describe("Firebase Service", () => {
     const status = getSystemStatus();
     expect(status).toHaveProperty("firebase");
     expect(status).toHaveProperty("firestore");
-    expect(status).toHaveProperty("storage");
+    expect(status).not.toHaveProperty("storage");
     expect(status).toHaveProperty("auth");
     expect(status).toHaveProperty("remoteConfig");
     expect(status).toHaveProperty("aiCloud");

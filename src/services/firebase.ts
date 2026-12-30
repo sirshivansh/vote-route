@@ -16,7 +16,6 @@ import {
 } from "firebase/auth";
 import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { getAnalytics, logEvent, isSupported } from "firebase/analytics";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getRemoteConfig, fetchAndActivate } from "firebase/remote-config";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import { getPerformance } from "firebase/performance";
@@ -45,7 +44,6 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 export const remoteConfig = getRemoteConfig(app);
 
 /**
@@ -322,23 +320,6 @@ export async function logInteraction(query: string, decision: Decision) {
 }
 
 /**
- * Upload a document (e.g. ID proof) to Firebase Storage.
- * Demonstrates high-adoption of Google Cloud services.
- */
-export async function uploadUserDocument(file: File, path: string) {
-  try {
-    const storageRef = ref(storage, `users/${auth.currentUser?.uid || "anon"}/${path}`);
-    const snapshot = await uploadBytes(storageRef, file);
-    const url = await getDownloadURL(snapshot.ref);
-    logger.info("☁️ System", `Document uploaded to Storage: ${path}`);
-    return url;
-  } catch (error) {
-    logger.error("☁️ System", "Failed to upload document", error);
-    throw error;
-  }
-}
-
-/**
  * Initialize Firebase Cloud Messaging for notifications.
  */
 export async function initNotifications() {
@@ -372,7 +353,6 @@ export function getSystemStatus() {
   return {
     firebase: !!app,
     firestore: !!db,
-    storage: !!storage,
     auth: !!auth.currentUser,
     remoteConfig: !!remoteConfig,
     aiCloud:
