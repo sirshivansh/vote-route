@@ -12,7 +12,7 @@ interface Props {
 export const ReadinessRing = React.memo(function ReadinessRing({
   score,
   size = 180,
-  stroke = 14,
+  stroke = 12,
   label,
   sublabel,
 }: Props) {
@@ -24,12 +24,13 @@ export const ReadinessRing = React.memo(function ReadinessRing({
 
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (animated / 100) * circumference;
-  const isComplete = score === 100;
+  const offset = circumference - (Math.max(0, Math.min(100, animated)) / 100) * circumference;
+  const isComplete = score >= 100;
+  const strokeColor = isComplete ? "#059669" : "#1D4ED8";
 
   return (
     <div
-      className="relative flex items-center justify-center transition-all duration-700 ease-out"
+      className="relative flex items-center justify-center"
       style={{ width: size, height: size }}
       role="progressbar"
       aria-valuenow={score}
@@ -38,12 +39,6 @@ export const ReadinessRing = React.memo(function ReadinessRing({
       aria-label={`Voting readiness score: ${score}%`}
     >
       <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id="readinessGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="oklch(0.55 0.18 258)" />
-            <stop offset="100%" stopColor="oklch(0.62 0.14 150)" />
-          </linearGradient>
-        </defs>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -57,31 +52,31 @@ export const ReadinessRing = React.memo(function ReadinessRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="url(#readinessGradient)"
+          stroke={strokeColor}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1)" }}
+          style={{ transition: "stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <div
           className={cn(
-            "text-4xl font-bold tracking-tight tabular-nums",
+            "text-3xl font-bold tracking-tight tabular-nums sm:text-4xl",
             isComplete ? "text-leaf" : "text-foreground",
           )}
         >
           {Math.round(animated)}
-          <span className="text-lg text-muted-foreground">%</span>
+          <span className="text-base font-semibold text-muted-foreground sm:text-lg">%</span>
         </div>
         {label && (
-          <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             {label}
           </div>
         )}
-        {sublabel && <div className="mt-0.5 text-xs text-muted-foreground">{sublabel}</div>}
+        {sublabel && <div className="mt-0.5 text-[11px] text-muted-foreground">{sublabel}</div>}
       </div>
     </div>
   );

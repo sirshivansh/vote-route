@@ -55,25 +55,23 @@ export function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Brand */}
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-card/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <img
             src="/logo.png"
             alt=""
             width={32}
             height={32}
-            className="h-8 w-8 shrink-0 rounded-[8px] border border-border/60 object-cover"
+            className="h-8 w-8 shrink-0 rounded-lg border border-border object-cover"
           />
           <span className="text-[15px] font-semibold tracking-tight text-foreground">
             {t("common:app.name")}
           </span>
         </Link>
 
-        {/* Primary nav */}
         {showNav && hasProfile && (
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 overflow-x-auto">
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
             {NAV.map((item) => {
               const active = location.pathname === item.to;
               return (
@@ -81,10 +79,10 @@ export function AppHeader({
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors",
                     active
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      ? "bg-primary-soft text-primary"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   <item.icon className="h-3.5 w-3.5 shrink-0" />
@@ -95,19 +93,18 @@ export function AppHeader({
           </nav>
         )}
 
-        {/* Right controls — single clean theme toggle (inside LanguageSwitcher) + auth actions */}
         <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden sm:flex items-center">
+          <div className="hidden items-center sm:flex">
             <LanguageSwitcher compact />
           </div>
 
-          <div className="hidden sm:block h-4 w-px bg-border" aria-hidden="true" />
+          <div className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
 
           {!authLoading && isAuthenticated && user && (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
                 to="/profile"
-                className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-border bg-card px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
                 title={user.email || userLabel}
               >
                 {user.photoURL ? (
@@ -118,14 +115,14 @@ export function AppHeader({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <User className="h-3.5 w-3.5 shrink-0 text-primary" />
                 )}
                 <span className="max-w-[120px] truncate">{userLabel}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-border bg-background px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
                 aria-label="Sign out"
                 title="Sign out"
               >
@@ -136,16 +133,16 @@ export function AppHeader({
           )}
 
           {!authLoading && !isAuthenticated && (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
                 to="/login"
-                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] border border-border bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
               >
                 Sign in
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-foreground px-3 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
+                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-3 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Sign up
               </Link>
@@ -156,7 +153,7 @@ export function AppHeader({
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="md:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
               aria-label={open ? t("common:header.menuClose") : t("common:header.menuOpen")}
             >
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -165,9 +162,8 @@ export function AppHeader({
         </div>
       </div>
 
-      {/* Mobile menu */}
       {open && showNav && (
-        <div className="md:hidden border-t border-border bg-background px-4 py-3">
+        <div className="border-t border-border bg-card px-4 py-3 md:hidden">
           <div className="mb-3 flex items-center justify-between sm:hidden">
             <LanguageSwitcher compact />
           </div>
@@ -181,10 +177,10 @@ export function AppHeader({
                     to={item.to}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm transition-colors",
+                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
                       active
-                        ? "bg-muted font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        ? "bg-primary-soft font-medium text-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     <item.icon className="h-4 w-4 shrink-0" />
@@ -200,9 +196,9 @@ export function AppHeader({
                 <Link
                   to="/profile"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-foreground hover:bg-muted"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-muted"
                 >
-                  <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <User className="h-4 w-4 shrink-0 text-primary" />
                   <span className="truncate">{userLabel}</span>
                 </Link>
                 <button
@@ -211,7 +207,7 @@ export function AppHeader({
                     setOpen(false);
                     handleSignOut();
                   }}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                 >
                   <LogOut className="h-4 w-4 shrink-0" />
                   Sign out
@@ -222,14 +218,14 @@ export function AppHeader({
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-9 items-center justify-center rounded-[8px] border border-border bg-background text-sm font-medium text-foreground hover:bg-muted"
+                  className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-9 items-center justify-center rounded-[8px] bg-foreground text-sm font-medium text-background hover:opacity-90"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
                 >
                   Sign up
                 </Link>
@@ -243,7 +239,7 @@ export function AppHeader({
                   setOpen(false);
                   onReset();
                 }}
-                className="mt-1 flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
+                className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
               >
                 <X className="h-4 w-4 shrink-0" />
                 {t("common:header.resetEverything")}

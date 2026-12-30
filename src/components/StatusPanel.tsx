@@ -13,15 +13,19 @@ export function StatusPanel() {
   }, []);
 
   return (
-    <div className="flex flex-wrap gap-2 mb-4" role="status" aria-label="System Status">
-      <StatusBadge icon={<ShieldCheck className="w-3 h-3" />} label="Auth" active={status.auth} />
+    <div
+      className="mb-5 flex flex-wrap items-center gap-2"
+      role="status"
+      aria-label="System Status"
+    >
+      <StatusBadge icon={<ShieldCheck className="h-3 w-3" />} label="Auth" active={status.auth} />
       <StatusBadge
-        icon={<Database className="w-3 h-3" />}
+        icon={<Database className="h-3 w-3" />}
         label="Firestore"
         active={status.firestore}
       />
-      <StatusBadge icon={<Zap className="w-3 h-3" />} label="AI Cloud" active={status.aiCloud} />
-      <div className="text-[10px] font-mono text-muted-foreground ml-auto bg-muted/50 px-2 py-1 rounded border border-border">
+      <StatusBadge icon={<Zap className="h-3 w-3" />} label="AI Cloud" active={status.aiCloud} />
+      <div className="ml-auto rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
         v{status.version}
       </div>
     </div>
@@ -39,15 +43,15 @@ function StatusBadge({
 }) {
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium border transition-all ${
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
         active
-          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-          : "bg-amber-500/10 text-amber-600 border-amber-500/20 animate-pulse"
+          ? "border-leaf/25 bg-leaf/10 text-leaf"
+          : "border-saffron/25 bg-saffron/10 text-saffron-foreground"
       }`}
     >
       {icon}
-      {label}
-      <span className={`w-1 h-1 rounded-full ${active ? "bg-emerald-500" : "bg-amber-500"}`} />
+      <span>{label}</span>
+      <span className={`h-1.5 w-1.5 rounded-full ${active ? "bg-leaf" : "bg-saffron"}`} />
     </div>
   );
 }

@@ -172,7 +172,7 @@ function JourneyPage() {
       {/* Step-completion banner */}
       {celebrate && !allDone && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-start justify-center pt-24">
-          <div className="rounded-full bg-leaf px-5 py-2 text-sm font-medium text-leaf-foreground shadow-glow check-pop inline-flex items-center gap-2">
+          <div className="check-pop inline-flex items-center gap-2 rounded-lg bg-leaf px-4 py-2 text-sm font-medium text-leaf-foreground shadow-sm">
             <Check className="h-4 w-4" /> Step completed successfully
           </div>
         </div>
@@ -194,7 +194,7 @@ function JourneyPage() {
         </div>
 
         {/* Hero: readiness ring + journey title */}
-        <section className="mt-4 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+        <section className="mt-4 overflow-hidden rounded-xl border border-border bg-card shadow-soft">
           <div className="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center">
             <div className="absolute inset-0 bg-grid opacity-40 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" />
 
@@ -263,7 +263,7 @@ function JourneyPage() {
                       .getElementById(`step-${activeStep.id}`)
                       ?.scrollIntoView({ behavior: "smooth", block: "center" });
                   }}
-                  className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-glow hover:scale-[1.02] transition-transform"
+                  className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <Sparkles className="h-4 w-4" />
                   What should I do next?
@@ -361,7 +361,7 @@ function JourneyPage() {
                   .getElementById(`step-${activeStep.id}`)
                   ?.scrollIntoView({ behavior: "smooth", block: "center" });
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-glow shrink-0"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Take me there <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -409,7 +409,7 @@ function StepCard({
       className={cn(
         "relative flex gap-4 rounded-2xl border bg-card p-5 transition-all cursor-pointer",
         isActive
-          ? "border-primary/50 shadow-glow"
+          ? "border-saffron/50 ring-1 ring-saffron/15"
           : isDone
             ? "border-leaf/30"
             : "border-border shadow-soft hover:border-primary/30",
@@ -579,8 +579,8 @@ function ShareModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4 py-6">
       <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card shadow-glow overflow-hidden">
-        <div className="bg-gradient-to-br from-primary via-primary to-leaf p-8 text-center text-primary-foreground">
+      <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-lg">
+        <div className="border-b border-leaf/20 bg-leaf/[0.08] p-8 text-center text-foreground">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary-foreground/20 backdrop-blur-sm">
             <span className="text-3xl">🎉</span>
           </div>

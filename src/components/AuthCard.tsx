@@ -127,7 +127,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
 
   const busy = submitting || googleLoading || resetLoading;
   const inputClass =
-    "h-10 w-full rounded-[8px] border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-foreground/40 focus:ring-1 focus:ring-ring/40 disabled:opacity-60";
+    "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60";
 
   return (
     <div className="mx-auto w-full max-w-[396px]">
@@ -336,7 +336,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
           <button
             type="submit"
             disabled={busy || !firebaseConfigured}
-            className="mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             {isSignup ? "Create account" : "Sign in"}

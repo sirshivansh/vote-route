@@ -58,7 +58,8 @@ src/
 │   ├── ThemeToggle.tsx      # Dark/Light/System mode toggle
 │   ├── ReadinessRing.tsx    # Animated SVG progress ring
 │   ├── ErrorBoundary.tsx    # React error boundary + Cloud Logging
-│   ├── BoothMap.tsx         # Google Maps SDK integration
+│   ├── BoothMap.tsx         # Leaflet + Esri Satellite / OSM map wrapper
+│   ├── SatelliteMap.tsx     # Reusable SSR-safe Leaflet map component
 │   └── ui/                  # Radix UI primitives (shadcn/ui)
 ├── services/
 │   ├── firebase.ts          # Firebase init + Auth/Firestore/Storage/FCM/Perf

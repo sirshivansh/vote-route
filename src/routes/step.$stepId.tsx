@@ -114,7 +114,7 @@ function StepDetailPage() {
     >
       {justDone && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-center pt-24 animate-in fade-in zoom-in-95">
-          <div className="rounded-full bg-leaf px-6 py-3 text-sm font-semibold text-leaf-foreground shadow-glow check-pop inline-flex items-center gap-2 border border-leaf/30 backdrop-blur-md">
+          <div className="check-pop inline-flex items-center gap-2 rounded-lg border border-leaf/30 bg-leaf px-5 py-2.5 text-sm font-semibold text-leaf-foreground shadow-sm">
             <Check className="h-5 w-5" /> Step Completed! +{step.weight}% Readiness
           </div>
         </div>
@@ -127,14 +127,14 @@ function StepDetailPage() {
             <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-bold uppercase tracking-[0.2em] text-primary backdrop-blur-sm">
               Phase: {step.phase}
             </div>
-            <div className="h-px flex-1 bg-gradient-to-right from-border to-transparent" />
+            <div className="h-px flex-1 bg-border" />
             <div className="text-xs font-medium text-muted-foreground tabular-nums">
               Step {idx + 1} of {FIRST_TIME_VOTER_JOURNEY.length}
             </div>
           </div>
 
           <div className="relative group">
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight bg-gradient-to-br from-foreground via-foreground/90 to-muted-foreground bg-clip-text text-transparent leading-[1.1]">
+            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-foreground sm:text-5xl">
               {step.title}
               <span className="inline-block ml-3 animate-bounce-subtle text-4xl sm:text-5xl">
                 {idx === 3 ? "📝" : "✨"}
@@ -185,7 +185,7 @@ function StepDetailPage() {
                 </p>
 
                 {step.why && (
-                  <div className="p-6 rounded-3xl bg-primary/5 border border-primary/10 transition-colors group-hover:bg-primary/[0.08]">
+                  <div className="rounded-xl border border-primary/15 bg-primary-soft/60 p-5 transition-colors group-hover:bg-primary-soft">
                     <div className="flex items-center gap-2 text-sm font-bold text-primary mb-3">
                       <Lightbulb className="h-4 w-4" /> The "Why" Factor
                     </div>
@@ -215,7 +215,7 @@ function StepDetailPage() {
                   <Link
                     to="/step/$stepId"
                     params={{ stepId: nextSuggested.id }}
-                    className="block group/link rounded-3xl border border-primary/30 bg-primary/5 p-5 transition-all hover:bg-primary/10 hover:border-primary hover:shadow-glow"
+                    className="group/link block rounded-xl border border-primary/25 bg-primary-soft/50 p-5 transition-colors hover:border-primary hover:bg-primary-soft"
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
@@ -368,10 +368,10 @@ function StepDetailPage() {
                 onClick={markDone}
                 disabled={justDone}
                 className={cn(
-                  "flex-1 sm:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-full text-sm font-bold uppercase tracking-[0.1em] transition-all duration-500 shadow-glow",
+                  "flex flex-1 items-center justify-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold transition-colors sm:flex-none",
                   isDone || justDone
-                    ? "bg-leaf/20 text-leaf border border-leaf/30 cursor-default"
-                    : "bg-leaf text-leaf-foreground hover:scale-[1.05] active:scale-95 pulse-ring",
+                    ? "cursor-default border border-leaf/30 bg-leaf/15 text-leaf"
+                    : "bg-leaf text-leaf-foreground hover:bg-leaf/90",
                 )}
               >
                 {isDone || justDone ? (
@@ -418,7 +418,7 @@ function Checkable({ item }: { item: string }) {
     <button
       onClick={() => setChecked((v) => !v)}
       className={cn(
-        "flex items-center gap-4 w-full p-4 rounded-3xl border transition-all text-left group",
+        "group flex w-full items-center gap-3.5 rounded-xl border p-4 text-left transition-colors",
         checked
           ? "border-leaf/40 bg-leaf/10"
           : "border-border bg-background/50 hover:border-primary/40 hover:bg-muted",
@@ -427,7 +427,7 @@ function Checkable({ item }: { item: string }) {
       <div
         className={cn(
           "grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-all",
-          checked ? "border-leaf bg-leaf shadow-glow" : "border-muted-foreground/30 bg-background",
+          checked ? "border-leaf bg-leaf" : "border-input bg-background",
         )}
       >
         {checked && <Check className="h-3.5 w-3.5 text-leaf-foreground" strokeWidth={3} />}

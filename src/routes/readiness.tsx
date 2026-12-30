@@ -53,7 +53,7 @@ function ReadinessPage() {
 
   return (
     <PageShell crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Readiness" }]}>
-      <header className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-soft">
+      <header className="rounded-xl border border-border bg-card p-6 shadow-soft sm:p-8">
         <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
           <div className="flex justify-center md:justify-start">
             <ReadinessRing
@@ -80,7 +80,7 @@ function ReadinessPage() {
               <Link
                 to="/step/$stepId"
                 params={{ stepId: nextStep.id }}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-glow hover:scale-[1.02] transition-transform"
+                className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <Sparkles className="h-4 w-4" />
                 Take the next step

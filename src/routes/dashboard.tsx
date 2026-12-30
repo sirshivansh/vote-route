@@ -13,6 +13,9 @@ import {
   PartyPopper,
   AlertTriangle,
   ShieldCheck,
+  ExternalLink,
+  Search,
+  Globe,
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -37,7 +40,6 @@ import { OnboardingDialog } from "@/components/OnboardingDialog";
 import { checkMilestones, resetMilestones } from "@/lib/milestones";
 import { cn } from "@/lib/utils";
 import { logMilestoneEvent } from "@/services/firebase";
-
 import { StatusPanel } from "@/components/StatusPanel";
 import { BoothMap } from "@/components/BoothMap";
 
@@ -96,7 +98,7 @@ function DashboardPage() {
     const nextScore = calcReadiness(next, steps);
     if (!wasDone) {
       const step = steps.find((s) => s.id === id);
-      toast.success("Step completed successfully", {
+      toast.success("Step completed", {
         description: step ? `${step.title} · +${step.weight}% readiness` : undefined,
       });
       checkMilestones(prevScore, nextScore);
@@ -123,13 +125,12 @@ function DashboardPage() {
     );
   }
 
-  // Loading skeleton while hydrating
   if (!hydrated) {
     return (
       <PageShell crumbs={[{ label: "Dashboard" }]}>
-        <div className="space-y-6">
-          <div className="skeleton h-24 w-full" />
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-5">
+          <div className="skeleton h-20 w-full" />
+          <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
             <div className="space-y-4">
               <div className="skeleton h-40 w-full" />
               <div className="skeleton h-32 w-full" />
@@ -144,36 +145,37 @@ function DashboardPage() {
   return (
     <PageShell crumbs={[{ label: "Dashboard" }]}>
       <StatusPanel />
-      {/* Welcome */}
+
       <section className="mb-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {profile && (
-            <span className="inline-flex items-center gap-1 min-w-0">
-              <MapPin className="h-3 w-3 text-saffron shrink-0" />
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-saffron" />
               <span className="truncate">
-                Your journey in {profile.city}, {profile.state}
+                {profile.city}, {profile.state}
               </span>
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full border border-leaf/30 bg-leaf/10 px-2 py-0.5 text-[10px] font-medium normal-case tracking-normal text-leaf">
-            <ShieldCheck className="h-3 w-3" /> Verified guidance
+          <span className="inline-flex items-center gap-1 rounded-md border border-leaf/25 bg-leaf/10 px-2 py-0.5 text-[11px] font-medium text-leaf">
+            <ShieldCheck className="h-3 w-3" /> ECI-aligned roadmap
           </span>
         </div>
-        <h1 className="mt-2 text-[1.625rem] sm:text-3xl font-semibold tracking-tight leading-tight">
+        <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
           {allDone
-            ? "You are fully prepared to vote"
-            : `Welcome back${profile ? `, voter from ${profile.city}` : ""}`}
+            ? "You are ready for election day"
+            : `Welcome back${profile ? `, ${profile.city} voter` : ""}`}
         </h1>
-        <p className="mt-1.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-          {allDone
-            ? "Every step is complete. Save this page and head to your assigned booth on election day."
-            : `${completed.length} of ${steps.length} steps complete · ${scoreMeta.label}.`}
+        <p className="mt-1 text-sm text-muted-foreground">
+          <span className="font-medium tabular-nums text-foreground">
+            {completed.length} / {steps.length}
+          </span>{" "}
+          steps completed · {scoreMeta.label}
           {!allDone && (
             <>
               {" "}
               <InfoTip label="How readiness works">
-                Your readiness score is weighted by step importance. Critical steps (like
-                registration and casting your vote) contribute the most.
+                Your readiness score is weighted by step importance. Critical steps like
+                registration and casting your vote contribute the most.
               </InfoTip>
             </>
           )}
@@ -181,40 +183,43 @@ function DashboardPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        {/* Main */}
         <div className="space-y-6">
-          {/* Next step hero */}
+          {/* Next Recommended Action */}
           {!allDone && nextStep && (
-            <section className="overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary-soft via-card to-card p-6 sm:p-7 shadow-soft">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-                <Sparkles className="h-3.5 w-3.5" /> Up next for you
+            <section className="rounded-xl border border-primary/25 bg-card p-6 shadow-soft">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-saffron">
+                <span className="h-1.5 w-1.5 rounded-full bg-saffron" />
+                Up next for you
               </div>
-              <h2 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight">
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {nextStep.title}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{nextStep.shortDesc}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-full bg-background border border-border px-2 py-1">
-                  <Clock className="h-3 w-3" /> {nextStep.estimate}
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {nextStep.shortDesc}
+              </p>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1 font-medium text-foreground">
+                  <Clock className="h-3 w-3 text-muted-foreground" /> {nextStep.estimate}
                 </span>
                 {nextStep.deadline && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-saffron/15 px-2 py-1 text-saffron-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-saffron/25 bg-saffron/10 px-2.5 py-1 font-medium text-saffron-foreground">
                     <AlertTriangle className="h-3 w-3" /> {nextStep.deadline}
                   </span>
                 )}
               </div>
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2.5">
                 <Link
                   to="/step/$stepId"
                   params={{ stepId: nextStep.id }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-glow hover:scale-[1.02] transition-transform"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
                 >
                   Open this step
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <button
+                  type="button"
                   onClick={() => markDone(nextStep.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-leaf/40 hover:bg-leaf/10 hover:text-leaf"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   Mark as done
@@ -226,66 +231,53 @@ function DashboardPage() {
           {allDone && (
             <Link
               to="/done"
-              className="block overflow-hidden rounded-3xl border border-leaf/40 bg-gradient-to-br from-leaf/15 via-card to-card p-7 shadow-soft hover:scale-[1.01] transition-transform"
+              className="block rounded-xl border border-leaf/35 bg-leaf/[0.06] p-6 shadow-soft transition-colors hover:bg-leaf/[0.09]"
             >
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-leaf">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-leaf">
                 <PartyPopper className="h-3.5 w-3.5" /> Journey complete
               </div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-                View your completion screen →
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+                View your completion summary →
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Share your readiness with friends and family.
+                Every checklist item is done. Keep your ID proof handy on election day.
               </p>
             </Link>
           )}
 
-          {/* Booth Finder */}
-          <section className="space-y-3">
+          {/* Phase Progress */}
+          <section className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Nearby Polling Station
-              </h3>
-              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold border border-primary/20">
-                Google Maps Enabled
-              </span>
-            </div>
-            <BoothMap city={profile?.city} />
-          </section>
-
-          {/* Phase progress */}
-          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-soft">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Phases
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Phase Progress
               </h3>
               <Link
                 to="/timeline"
-                className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 Full timeline <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {phaseStatus.map((p) => (
                 <div
                   key={p.name}
                   className={cn(
-                    "rounded-xl border p-3 transition-all",
-                    p.complete ? "border-leaf/40 bg-leaf/10" : "border-border bg-background",
+                    "rounded-lg border p-3.5 transition-colors",
+                    p.complete ? "border-leaf/30 bg-leaf/[0.06]" : "border-border bg-background",
                   )}
                 >
-                  <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {p.name}
                   </div>
-                  <div className="mt-1 text-lg font-semibold tabular-nums">
+                  <div className="mt-1 text-xl font-bold tabular-nums text-foreground">
                     {p.done}
-                    <span className="text-sm text-muted-foreground">/{p.total}</span>
+                    <span className="text-sm font-medium text-muted-foreground">/{p.total}</span>
                   </div>
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className={cn(
-                        "h-full transition-all duration-700",
+                        "h-full rounded-full transition-all duration-500",
                         p.complete ? "bg-leaf" : "bg-primary",
                       )}
                       style={{ width: `${(p.done / p.total) * 100}%` }}
@@ -296,18 +288,31 @@ function DashboardPage() {
             </div>
           </section>
 
-          {/* Recent / upcoming steps */}
+          {/* Nearby Polling Station */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Nearby Polling Station
+              </h3>
+              <span className="rounded-md border border-leaf/25 bg-leaf/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-leaf">
+                Free Satellite · Leaflet
+              </span>
+            </div>
+            <BoothMap city={profile?.city} />
+          </section>
+
+          {/* Upcoming steps */}
           <section>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Upcoming steps
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Upcoming Steps
               </h3>
               <Link
                 to="/journey"
                 search={{ goal: "register" }}
-                className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                View journey <ArrowRight className="h-3 w-3" />
+                View full journey <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <div className="space-y-3">
@@ -330,10 +335,10 @@ function DashboardPage() {
                   );
                 })}
               {completed.length === steps.length && (
-                <div className="rounded-2xl border border-dashed border-border p-8 text-center">
-                  <PartyPopper className="mx-auto h-8 w-8 text-leaf" />
+                <div className="rounded-xl border border-dashed border-leaf/40 bg-leaf/[0.04] p-8 text-center">
+                  <PartyPopper className="mx-auto h-7 w-7 text-leaf" />
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Nothing left to do — you're voting-ready!
+                    Nothing left to do — you&apos;re voting-ready.
                   </p>
                 </div>
               )}
@@ -341,30 +346,53 @@ function DashboardPage() {
           </section>
         </div>
 
-        {/* Sidebar */}
+        {/* Right Sidebar */}
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-soft text-center">
+          <section className="rounded-xl border border-border bg-card p-5 text-center shadow-soft">
             <div className="flex justify-center">
               <ReadinessRing
                 score={score}
                 size={150}
-                stroke={12}
+                stroke={11}
                 label="Readiness"
                 sublabel={scoreMeta.label}
               />
             </div>
             <Link
               to="/readiness"
-              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium hover:bg-muted"
+              className="mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
             >
-              <Gauge className="h-3.5 w-3.5" />
+              <Gauge className="h-3.5 w-3.5 text-primary" />
               View readiness report
             </Link>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+          <section className="rounded-xl border border-border bg-card p-5 shadow-soft">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Quick actions
+              Official ECI Links
+            </h3>
+            <div className="mt-3 space-y-2">
+              <OfficialLink
+                href="https://eci.gov.in/"
+                icon={<Globe className="h-4 w-4" />}
+                label="Election Commission of India"
+              />
+              <OfficialLink
+                href="https://voters.eci.gov.in/"
+                icon={<ShieldCheck className="h-4 w-4" />}
+                label="voters.eci.gov.in"
+              />
+              <OfficialLink
+                href="https://electoralsearch.eci.gov.in/"
+                icon={<Search className="h-4 w-4" />}
+                label="Booth & roll search"
+              />
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-border bg-card p-5 shadow-soft">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Quick Actions
             </h3>
             <div className="mt-3 space-y-2">
               <QuickLink
@@ -379,16 +407,16 @@ function DashboardPage() {
                 icon={<Sparkles className="h-4 w-4" />}
                 label="Ask the assistant"
               />
-              <QuickLink to="/help" icon={<Gauge className="h-4 w-4" />} label="Help & FAQ" />
             </div>
           </section>
 
           {completed.length > 0 && (
             <button
+              type="button"
               onClick={resetJourney}
-              className="inline-flex w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-destructive"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3.5 w-3.5" />
               Reset progress
             </button>
           )}
@@ -397,6 +425,31 @@ function DashboardPage() {
 
       <AssistantFab />
     </PageShell>
+  );
+}
+
+function OfficialLink({
+  href,
+  icon,
+  label,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-leaf/40 hover:bg-leaf/[0.06]"
+    >
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-leaf">{icon}</span>
+        <span className="truncate">{label}</span>
+      </span>
+      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground group-hover:text-leaf" />
+    </a>
   );
 }
 
@@ -415,15 +468,15 @@ function QuickLink({
     <Link
       to={to as never}
       search={search as never}
-      className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2.5 text-sm hover:border-primary/40 hover:bg-primary-soft transition-colors group"
+      className="group flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft"
     >
-      <span className="inline-flex items-center gap-2 text-foreground">
-        <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary-soft text-primary">
+      <span className="inline-flex items-center gap-2.5">
+        <span className="grid h-7 w-7 place-items-center rounded-md bg-primary-soft text-primary">
           {icon}
         </span>
         {label}
       </span>
-      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
     </Link>
   );
 }

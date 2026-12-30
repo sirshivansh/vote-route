@@ -76,7 +76,7 @@ function DonePage() {
   if (!allDone) {
     return (
       <PageShell crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Completion" }]}>
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center">
+        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
           <PartyPopper className="mx-auto h-10 w-10 text-muted-foreground" />
           <h1 className="mt-3 text-xl font-semibold">Not quite there yet — {score}% ready</h1>
           <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
@@ -97,9 +97,9 @@ function DonePage() {
     <PageShell crumbs={[{ label: "Dashboard", to: "/dashboard" }, { label: "Completion" }]}>
       <Confetti active={celebrate} />
       <div className="mx-auto max-w-2xl">
-        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-glow">
-          <div className="relative bg-gradient-to-br from-primary via-primary to-leaf p-8 sm:p-10 text-center text-primary-foreground">
-            <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-primary-foreground/20 backdrop-blur-sm pulse-ring">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+          <div className="relative border-b border-leaf/20 bg-leaf/[0.08] p-8 text-center text-foreground sm:p-10">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-leaf text-leaf-foreground shadow-sm">
               <PartyPopper className="h-10 w-10" />
             </div>
             <h1 className="mt-5 text-[1.75rem] sm:text-4xl font-bold tracking-tight leading-tight">
@@ -137,7 +137,7 @@ function DonePage() {
 
             <button
               onClick={share}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 shadow-glow transition-all"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               <Share2 className="h-4 w-4" />
               {copied ? "Copied to clipboard" : "Share my voting journey"}

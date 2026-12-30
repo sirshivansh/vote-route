@@ -38,7 +38,7 @@ export function PageShell({ crumbs, children, showTrustBar = true, showFooter = 
       <AppHeader profile={profile} onReset={handleReset} />
       {showTrustBar && <TrustBar />}
       {resolvedCrumbs && resolvedCrumbs.length > 0 && (
-        <div className="mx-auto w-full max-w-6xl px-4 pt-4">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground"
@@ -65,7 +65,7 @@ export function PageShell({ crumbs, children, showTrustBar = true, showFooter = 
       )}
       <main
         id="main-content"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 page-enter"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 page-enter"
       >
         {children}
       </main>

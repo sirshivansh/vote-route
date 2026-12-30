@@ -236,7 +236,7 @@ function AssistantPage() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Chat */}
-        <div className="flex flex-col rounded-3xl border border-border bg-card shadow-soft overflow-hidden min-h-[70vh]">
+        <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-soft">
           <header className="flex items-center justify-between border-b border-border px-5 py-4 bg-background/50 backdrop-blur-sm sticky top-0 z-10">
             <div className="flex items-center gap-3">
               <div className="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-primary ring-4 ring-primary-soft/30">
@@ -245,7 +245,7 @@ function AssistantPage() {
               <div>
                 <div className="text-sm font-semibold">Smart Voting Assistant</div>
                 <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-leaf" />
                   ECI-Aligned Logic · Context-Aware
                 </div>
               </div>
@@ -331,7 +331,7 @@ function AssistantPage() {
                     {/* Confidence visualization bar */}
                     <div className="h-1 rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-primary to-leaf transition-all duration-1000 ease-out"
+                        className="h-full rounded-full bg-primary transition-all duration-700 ease-out"
                         style={{ width: `${m.decision.confidence * 100}%` }}
                       />
                     </div>
@@ -341,7 +341,7 @@ function AssistantPage() {
                           Confidence: {(m.decision.confidence * 100).toFixed(0)}%
                         </span>
                         {m.decision.engine === "cloud" && (
-                          <span className="text-[10px] font-bold text-indigo-500 bg-indigo-500/10 px-1.5 py-0.5 rounded animate-pulse">
+                          <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                             Gemini 2.0 Flash
                           </span>
                         )}
@@ -367,7 +367,7 @@ function AssistantPage() {
             ))}
 
             {isThinking && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground italic animate-pulse">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <BrainCircuit className="h-3 w-3" /> AI Decision Engine is processing...
               </div>
             )}

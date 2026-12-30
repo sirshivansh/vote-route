@@ -103,7 +103,7 @@ function TimelinePage() {
                     isDone
                       ? "border-leaf bg-leaf text-leaf-foreground"
                       : isNext
-                        ? "border-primary bg-primary text-primary-foreground shadow-glow"
+                        ? "border-saffron bg-saffron text-white"
                         : "border-border bg-card text-muted-foreground",
                   )}
                 >

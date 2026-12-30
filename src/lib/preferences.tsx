@@ -20,7 +20,7 @@ const DEFAULT_PREFS: AppPreferences = {
   language: "en",
   simpleLanguage: false,
   largeText: false,
-  theme: "system",
+  theme: "light",
 };
 
 /**
