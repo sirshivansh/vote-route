@@ -7,8 +7,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 import {
   auth,
+  completeGoogleRedirect,
+  getAuthErrorMessage,
   isFirebaseConfigured,
   onAuthStateChanged,
   sendPasswordReset,
@@ -26,7 +29,7 @@ export interface AuthContextValue {
   firebaseConfigured: boolean;
   signIn: (email: string, password: string) => Promise<User>;
   signUp: (email: string, password: string, displayName?: string) => Promise<User>;
-  signInGoogle: () => Promise<User>;
+  signInGoogle: () => Promise<User | null>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
 }
@@ -43,8 +46,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(firebaseUser);
       setLoading(false);
     });
+    if (firebaseConfigured) {
+      completeGoogleRedirect()
+        .then((redirectUser) => {
+          if (redirectUser) {
+            toast.success("Signed in with Google");
+          }
+        })
+        .catch((err) => {
+          toast.error(getAuthErrorMessage(err));
+        });
+    }
     return () => unsubscribe();
-  }, []);
+  }, [firebaseConfigured]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     return signInWithEmail(email, password);

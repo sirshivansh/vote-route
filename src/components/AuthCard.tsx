@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { getAuthErrorMessage, isProviderDisabledError } from "@/services/firebase";
+import { getAuthErrorMessage } from "@/services/firebase";
 import { sanitizeRedirectPath } from "@/lib/redirect";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,7 +37,6 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [googleDisabled, setGoogleDisabled] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -97,18 +96,14 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
     setInfo(null);
     setGoogleLoading(true);
     try {
-      await signInGoogle();
-      toast.success("Signed in with Google");
-      navigate({ to: targetPath as never, replace: true });
-    } catch (err) {
-      if (isProviderDisabledError(err)) {
-        setGoogleDisabled(true);
-        setError(
-          "Google Sign-In is not enabled in Firebase Authentication yet. Please use Email & Password for now.",
-        );
-      } else {
-        setError(getAuthErrorMessage(err));
+      const signedInUser = await signInGoogle();
+      if (signedInUser) {
+        toast.success("Signed in with Google");
+        navigate({ to: targetPath as never, replace: true });
       }
+      // If signedInUser is null, signInWithRedirect was initiated.
+    } catch (err) {
+      setError(getAuthErrorMessage(err));
     } finally {
       setGoogleLoading(false);
     }
@@ -348,7 +343,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
         <button
           type="button"
           onClick={handleGoogleSignIn}
-          disabled={busy || !firebaseConfigured || googleDisabled}
+          disabled={busy || !firebaseConfigured}
           className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
         >
           {googleLoading ? (
@@ -373,7 +368,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
               />
             </svg>
           )}
-          {googleDisabled ? "Google Sign-In unavailable" : "Continue with Google"}
+          Continue with Google
         </button>
 
         <p className="mt-5 text-center text-xs text-muted-foreground">

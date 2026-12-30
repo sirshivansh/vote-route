@@ -14,6 +14,8 @@ vi.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { uid: "email-123" } }),
   createUserWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { uid: "new-123" } }),
   signInWithPopup: vi.fn().mockResolvedValue({ user: { uid: "google-123" } }),
+  signInWithRedirect: vi.fn().mockResolvedValue(undefined),
+  getRedirectResult: vi.fn().mockResolvedValue(null),
   signOut: vi.fn().mockResolvedValue(undefined),
   sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
   updateProfile: vi.fn().mockResolvedValue(undefined),
@@ -64,6 +66,8 @@ import {
   getSystemStatus,
   getAuthErrorMessage,
   isProviderDisabledError,
+  shouldFallbackToRedirect,
+  signInWithGoogle,
 } from "./firebase";
 
 describe("Firebase Service", () => {
@@ -127,5 +131,20 @@ describe("Firebase Service", () => {
     expect(getAuthErrorMessage({ code: "auth/operation-not-allowed" })).toMatch(/not enabled/i);
     expect(isProviderDisabledError({ code: "auth/operation-not-allowed" })).toBe(true);
     expect(isProviderDisabledError({ code: "auth/invalid-credential" })).toBe(false);
+    expect(getAuthErrorMessage({ code: "auth/popup-closed-by-user" })).toMatch(/popup was closed/i);
+    expect(getAuthErrorMessage({ code: "auth/account-exists-with-different-credential" })).toMatch(
+      /different sign-in method/i,
+    );
+  });
+
+  it("falls back to signInWithRedirect when popup is blocked", async () => {
+    const { signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+    expect(shouldFallbackToRedirect({ code: "auth/popup-blocked" })).toBe(true);
+    expect(shouldFallbackToRedirect({ code: "auth/popup-closed-by-user" })).toBe(false);
+
+    vi.mocked(signInWithPopup).mockRejectedValueOnce({ code: "auth/popup-blocked" });
+    const result = await signInWithGoogle();
+    expect(result).toBeNull();
+    expect(signInWithRedirect).toHaveBeenCalledTimes(1);
   });
 });

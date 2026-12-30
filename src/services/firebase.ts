@@ -6,6 +6,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   sendPasswordResetEmail,
   updateProfile,
@@ -194,12 +196,49 @@ export async function signUpWithEmail(
 }
 
 /**
- * Sign in with Google popup.
+ * Check if a popup error should fall back to signInWithRedirect.
  */
-export async function signInWithGoogle(): Promise<User> {
-  const credential = await signInWithPopup(auth, googleProvider);
-  logger.info("🔐 Auth", `Google sign-in succeeded: ${credential.user.uid}`);
-  return credential.user;
+export function shouldFallbackToRedirect(error: unknown): boolean {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code: unknown }).code)
+      : "";
+  return (
+    code === "auth/popup-blocked" ||
+    code === "auth/cancelled-popup-request" ||
+    code === "auth/operation-not-supported-in-this-environment"
+  );
+}
+
+/**
+ * Sign in with Google popup, falling back to redirect if popups are blocked or unsupported.
+ * Returns the signed-in User on popup success, or null if a redirect flow was initiated.
+ */
+export async function signInWithGoogle(): Promise<User | null> {
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    logger.info("🔐 Auth", `Google sign-in succeeded: ${credential.user.uid}`);
+    return credential.user;
+  } catch (error) {
+    if (shouldFallbackToRedirect(error)) {
+      logger.info("🔐 Auth", "Google popup blocked/unsupported; falling back to redirect");
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Complete a pending Google redirect sign-in (if the user just returned from redirect).
+ */
+export async function completeGoogleRedirect(): Promise<User | null> {
+  const result = await getRedirectResult(auth);
+  if (result?.user) {
+    logger.info("🔐 Auth", `Google redirect sign-in succeeded: ${result.user.uid}`);
+    return result.user;
+  }
+  return null;
 }
 
 /**
