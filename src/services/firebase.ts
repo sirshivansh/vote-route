@@ -113,15 +113,20 @@ export async function logMilestoneEvent(stepId: string) {
 }
 
 /**
+ * Safely extract a Firebase error code string from an unknown thrown value.
+ */
+function getFirebaseErrorCode(error: unknown): string {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    return String((error as { code: unknown }).code);
+  }
+  return "";
+}
+
+/**
  * Map Firebase Auth error codes to clear, user-friendly messages.
  */
 export function getAuthErrorMessage(error: unknown): string {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String((error as { code: unknown }).code)
-      : "";
-
-  switch (code) {
+  switch (getFirebaseErrorCode(error)) {
     case "auth/invalid-credential":
     case "auth/user-not-found":
     case "auth/wrong-password":
@@ -162,11 +167,7 @@ export function getAuthErrorMessage(error: unknown): string {
  * Check if a Firebase Auth error indicates Google Sign-In is disabled in Firebase Console.
  */
 export function isProviderDisabledError(error: unknown): boolean {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String((error as { code: unknown }).code)
-      : "";
-  return code === "auth/operation-not-allowed";
+  return getFirebaseErrorCode(error) === "auth/operation-not-allowed";
 }
 
 /**
@@ -208,10 +209,7 @@ export function isLikelyMobileOrRestrictedBrowser(): boolean {
  * Check if a popup error should fall back to signInWithRedirect.
  */
 export function shouldFallbackToRedirect(error: unknown): boolean {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String((error as { code: unknown }).code)
-      : "";
+  const code = getFirebaseErrorCode(error);
   return (
     code === "auth/popup-blocked" ||
     code === "auth/cancelled-popup-request" ||
@@ -223,11 +221,7 @@ export function shouldFallbackToRedirect(error: unknown): boolean {
  * Check if the user closed the OAuth popup before completing sign-in.
  */
 export function isPopupClosedError(error: unknown): boolean {
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String((error as { code: unknown }).code)
-      : "";
-  return code === "auth/popup-closed-by-user";
+  return getFirebaseErrorCode(error) === "auth/popup-closed-by-user";
 }
 
 /**

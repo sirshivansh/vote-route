@@ -73,7 +73,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
         await signIn(email, password);
         toast.success("Signed in");
       }
-      navigate({ to: targetPath as never, replace: true });
+      navigate({ href: targetPath, replace: true });
     } catch (err) {
       setError(getAuthErrorMessage(err));
     } finally {
@@ -90,7 +90,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
       const signedInUser = await signInGoogle(forceRedirect ? { forceRedirect: true } : undefined);
       if (signedInUser) {
         toast.success("Signed in with Google");
-        navigate({ to: targetPath as never, replace: true });
+        navigate({ href: targetPath, replace: true });
       }
       // When signedInUser is null, signInWithRedirect has been triggered.
     } catch (err) {
@@ -214,6 +214,7 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
         {notice && (
           <div
             role="status"
+            aria-live="polite"
             className="mb-4 flex items-start gap-2 rounded-[8px] border border-border bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-foreground"
           >
             {showRedirectHint ? (

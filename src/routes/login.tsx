@@ -29,7 +29,7 @@ function LoginPage() {
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
-      navigate({ to: sanitizeRedirectPath(redirect, "/dashboard") as never, replace: true });
+      navigate({ href: sanitizeRedirectPath(redirect, "/dashboard"), replace: true });
     }
   }, [loading, isAuthenticated, redirect, navigate]);
 
