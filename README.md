@@ -1,4 +1,8 @@
-# 🗳️ VoteRoute — Production-Grade Civic Dashboard
+<p align="center">
+  <img src="./public/logo.png" width="84" height="84" alt="VoteRoute logo" />
+</p>
+
+# VoteRoute — Production-Grade Civic Dashboard
 
 VoteRoute is a high-fidelity, AI-driven civic dashboard designed to help citizens navigate the election process with absolute clarity. Built for production-grade reliability, it transforms complex Election Commission of India (ECI) data into a personalized, accessible roadmap.
 

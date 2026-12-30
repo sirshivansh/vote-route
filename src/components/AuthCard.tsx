@@ -134,9 +134,13 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
       <div className="rounded-[12px] border border-border/80 bg-card p-7 shadow-sm">
         {/* Minimal brand header */}
         <div className="mb-6">
-          <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-background text-sm font-semibold tracking-tight text-foreground">
-            VR
-          </div>
+          <img
+            src="/logo.png"
+            alt="VoteRoute"
+            width={40}
+            height={40}
+            className="mb-4 h-10 w-10 rounded-[10px] border border-border/60 object-cover"
+          />
           <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
             {isSignup ? "Create an account" : "Sign in to VoteRoute"}
           </h1>

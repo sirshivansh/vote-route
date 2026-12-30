@@ -58,17 +58,18 @@ export const Route = createRootRoute({
       },
       {
         property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0fe667a5-dbb7-4c9f-9bea-87d9ae001b1f/id-preview-ec3376b3--d8f4c411-d929-4565-af05-190c8a6fdad7.lovable.app-1776954861052.png",
+        content: "https://vote-route.onrender.com/logo.png",
       },
       {
         name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0fe667a5-dbb7-4c9f-9bea-87d9ae001b1f/id-preview-ec3376b3--d8f4c411-d929-4565-af05-190c8a6fdad7.lovable.app-1776954861052.png",
+        content: "https://vote-route.onrender.com/logo.png",
       },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.json" },
     ],
   }),

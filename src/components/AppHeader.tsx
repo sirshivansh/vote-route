@@ -59,9 +59,13 @@ export function AppHeader({
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Brand */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-xs font-bold tracking-tight text-foreground">
-            VR
-          </span>
+          <img
+            src="/logo.png"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 rounded-[8px] border border-border/60 object-cover"
+          />
           <span className="text-[15px] font-semibold tracking-tight text-foreground">
             {t("common:app.name")}
           </span>

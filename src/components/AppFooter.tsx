@@ -11,11 +11,13 @@ export function AppFooter() {
         <div className="grid gap-6 sm:grid-cols-3">
           <div>
             <div className="flex items-center gap-2">
-              <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-                <span className="text-base" aria-hidden>
-                  🗳️
-                </span>
-              </div>
+              <img
+                src="/logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-[8px] border border-border/60 object-cover"
+              />
               <div>
                 <div className="text-sm font-semibold tracking-tight">{t("common:app.name")}</div>
                 <div className="text-[11px] text-muted-foreground">{t("common:app.tagline")}</div>

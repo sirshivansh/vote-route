@@ -21,6 +21,7 @@ let status = "Initializing...";
 /** @type {Record<string, string>} */
 const MIME_TYPES = {
   ".html": "text/html",
+  ".ico": "image/x-icon",
   ".js": "text/javascript",
   ".css": "text/css",
   ".json": "application/json",
