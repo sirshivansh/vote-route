@@ -106,9 +106,11 @@ const server = createServer((req, res) => {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // Allow Firebase Auth OAuth popups to communicate with window.opener (do NOT use 'same-origin')
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googleapis.com https://*.r2.dev; connect-src 'self' https://*.googleapis.com https://generativelanguage.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://firestore.googleapis.com;",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://*.firebaseapp.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googleapis.com https://*.googleusercontent.com https://*.r2.dev; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://firestore.googleapis.com;",
   );
 
   appHandler(req, res);

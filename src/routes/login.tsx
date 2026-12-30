@@ -34,8 +34,8 @@ function LoginPage() {
   }, [loading, isAuthenticated, redirect, navigate]);
 
   return (
-    <PageShell crumbs={[{ label: "Home", to: "/" }, { label: "Sign In" }]}>
-      <div className="py-4 sm:py-8">
+    <PageShell showTrustBar={false}>
+      <div className="flex min-h-[calc(100vh-14rem)] items-center justify-center py-6 sm:py-10">
         <AuthCard mode="login" redirectTo={redirect} />
       </div>
     </PageShell>

@@ -66,6 +66,7 @@ import {
   getSystemStatus,
   getAuthErrorMessage,
   isProviderDisabledError,
+  isPopupClosedError,
   shouldFallbackToRedirect,
   signInWithGoogle,
 } from "./firebase";
@@ -141,10 +142,20 @@ describe("Firebase Service", () => {
     const { signInWithPopup, signInWithRedirect } = await import("firebase/auth");
     expect(shouldFallbackToRedirect({ code: "auth/popup-blocked" })).toBe(true);
     expect(shouldFallbackToRedirect({ code: "auth/popup-closed-by-user" })).toBe(false);
+    expect(isPopupClosedError({ code: "auth/popup-closed-by-user" })).toBe(true);
+    expect(isPopupClosedError({ code: "auth/popup-blocked" })).toBe(false);
 
     vi.mocked(signInWithPopup).mockRejectedValueOnce({ code: "auth/popup-blocked" });
     const result = await signInWithGoogle();
     expect(result).toBeNull();
+    expect(signInWithRedirect).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports forceRedirect option without opening a popup", async () => {
+    const { signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+    const result = await signInWithGoogle({ forceRedirect: true });
+    expect(result).toBeNull();
+    expect(signInWithPopup).not.toHaveBeenCalled();
     expect(signInWithRedirect).toHaveBeenCalledTimes(1);
   });
 });

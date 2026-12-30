@@ -196,6 +196,15 @@ export async function signUpWithEmail(
 }
 
 /**
+ * Detect mobile or in-app webviews where OAuth popups frequently fail or get blocked.
+ */
+export function isLikelyMobileOrRestrictedBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /Android|iPhone|iPad|iPod|FBAN|FBAV|Instagram|Line\/|Twitter|WhatsApp/i.test(ua);
+}
+
+/**
  * Check if a popup error should fall back to signInWithRedirect.
  */
 export function shouldFallbackToRedirect(error: unknown): boolean {
@@ -211,10 +220,30 @@ export function shouldFallbackToRedirect(error: unknown): boolean {
 }
 
 /**
- * Sign in with Google popup, falling back to redirect if popups are blocked or unsupported.
+ * Check if the user closed the OAuth popup before completing sign-in.
+ */
+export function isPopupClosedError(error: unknown): boolean {
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code: unknown }).code)
+      : "";
+  return code === "auth/popup-closed-by-user";
+}
+
+/**
+ * Sign in with Google popup, falling back to redirect if popups are blocked,
+ * unsupported, on mobile/restricted browsers, or when forceRedirect is requested.
  * Returns the signed-in User on popup success, or null if a redirect flow was initiated.
  */
-export async function signInWithGoogle(): Promise<User | null> {
+export async function signInWithGoogle(options?: {
+  forceRedirect?: boolean;
+}): Promise<User | null> {
+  if (options?.forceRedirect || isLikelyMobileOrRestrictedBrowser()) {
+    logger.info("🔐 Auth", "Using Google signInWithRedirect flow");
+    await signInWithRedirect(auth, googleProvider);
+    return null;
+  }
+
   try {
     const credential = await signInWithPopup(auth, googleProvider);
     logger.info("🔐 Auth", `Google sign-in succeeded: ${credential.user.uid}`);

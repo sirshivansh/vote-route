@@ -29,7 +29,7 @@ export interface AuthContextValue {
   firebaseConfigured: boolean;
   signIn: (email: string, password: string) => Promise<User>;
   signUp: (email: string, password: string, displayName?: string) => Promise<User>;
-  signInGoogle: () => Promise<User | null>;
+  signInGoogle: (options?: { forceRedirect?: boolean }) => Promise<User | null>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
 }
@@ -68,8 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return signUpWithEmail(email, password, displayName);
   }, []);
 
-  const signInGoogle = useCallback(async () => {
-    return signInWithGoogle();
+  const signInGoogle = useCallback(async (options?: { forceRedirect?: boolean }) => {
+    return signInWithGoogle(options);
   }, []);
 
   const signOut = useCallback(async () => {

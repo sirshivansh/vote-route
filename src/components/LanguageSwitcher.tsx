@@ -27,7 +27,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     <div className="flex items-center gap-2 min-w-0">
       <button
         onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         type="button"
         aria-label={t("common:theme.toggleAria")}
         title={t("common:theme.toggle")}
@@ -42,7 +42,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       <div className="relative" ref={dropdownRef}>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex min-w-[110px] items-center justify-between gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="inline-flex h-8 shrink-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-[8px] border border-border bg-background px-2.5 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           aria-label={t("common:language.switcherAria")}
         >
           <div className="flex items-center gap-1.5">
@@ -62,7 +62,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         </button>
 
         {isOpen && (
-          <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-2 w-[140px] rounded-xl border border-border bg-card p-1 shadow-glow z-50 animate-in fade-in zoom-in-95 slide-in-from-top-2 origin-top-left">
+          <div className="absolute right-0 top-full mt-1.5 w-[136px] rounded-[10px] border border-border bg-card p-1 shadow-md z-50">
             {LANGUAGES.map((language) => (
               <button
                 key={language}

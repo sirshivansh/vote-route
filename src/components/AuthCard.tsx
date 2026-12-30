@@ -1,19 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-  ShieldCheck,
-  User,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { getAuthErrorMessage } from "@/services/firebase";
+import { getAuthErrorMessage, isPopupClosedError } from "@/services/firebase";
 import { sanitizeRedirectPath } from "@/lib/redirect";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,21 +29,22 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [showRedirectHint, setShowRedirectHint] = useState(false);
 
   function validate(): string | null {
     const trimmedEmail = email.trim();
     if (isSignup && displayName.trim().length > 0 && displayName.trim().length < 2) {
-      return "Name must be at least 2 characters long.";
+      return "Name must be at least 2 characters.";
     }
     if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
-      return "Please enter a valid email address.";
+      return "Enter a valid email address.";
     }
     if (!password) {
-      return "Please enter your password.";
+      return "Enter your password.";
     }
     if (isSignup && password.length < 6) {
-      return "Password must be at least 6 characters long.";
+      return "Password must be at least 6 characters.";
     }
     if (isSignup && password !== confirmPassword) {
       return "Passwords do not match.";
@@ -64,7 +55,8 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setInfo(null);
+    setNotice(null);
+    setShowRedirectHint(false);
 
     const validationError = validate();
     if (validationError) {
@@ -76,12 +68,10 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
     try {
       if (isSignup) {
         await signUp(email, password, displayName);
-        toast.success("Account created", {
-          description: "Welcome to VoteRoute!",
-        });
+        toast.success("Account created");
       } else {
         await signIn(email, password);
-        toast.success("Signed in successfully");
+        toast.success("Signed in");
       }
       navigate({ to: targetPath as never, replace: true });
     } catch (err) {
@@ -91,19 +81,25 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
     }
   }
 
-  async function handleGoogleSignIn() {
+  async function handleGoogleSignIn(forceRedirect = false) {
     setError(null);
-    setInfo(null);
+    setNotice(null);
+    setShowRedirectHint(false);
     setGoogleLoading(true);
     try {
-      const signedInUser = await signInGoogle();
+      const signedInUser = await signInGoogle(forceRedirect ? { forceRedirect: true } : undefined);
       if (signedInUser) {
         toast.success("Signed in with Google");
         navigate({ to: targetPath as never, replace: true });
       }
-      // If signedInUser is null, signInWithRedirect was initiated.
+      // When signedInUser is null, signInWithRedirect has been triggered.
     } catch (err) {
-      setError(getAuthErrorMessage(err));
+      if (isPopupClosedError(err)) {
+        setNotice("Sign-in window closed before finishing.");
+        setShowRedirectHint(true);
+      } else {
+        setError(getAuthErrorMessage(err));
+      }
     } finally {
       setGoogleLoading(false);
     }
@@ -111,16 +107,17 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
 
   async function handleForgotPassword() {
     setError(null);
-    setInfo(null);
+    setNotice(null);
+    setShowRedirectHint(false);
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
-      setError("Enter your email address above first so we can send a reset link.");
+      setError("Enter your email above to receive a reset link.");
       return;
     }
     setResetLoading(true);
     try {
       await resetPassword(trimmedEmail);
-      setInfo(`Password reset link sent to ${trimmedEmail}. Check your inbox.`);
+      setNotice(`Reset link sent to ${trimmedEmail}.`);
     } catch (err) {
       setError(getAuthErrorMessage(err));
     } finally {
@@ -129,227 +126,51 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
   }
 
   const busy = submitting || googleLoading || resetLoading;
+  const inputClass =
+    "h-10 w-full rounded-[8px] border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-foreground/40 focus:ring-1 focus:ring-ring/40 disabled:opacity-60";
 
   return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-soft">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary">
-            <ShieldCheck className="h-6 w-6" aria-hidden />
+    <div className="mx-auto w-full max-w-[396px]">
+      <div className="rounded-[12px] border border-border/80 bg-card p-7 shadow-sm">
+        {/* Minimal brand header */}
+        <div className="mb-6">
+          <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-background text-sm font-semibold tracking-tight text-foreground">
+            VR
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {isSignup ? "Create your account" : "Welcome back"}
+          <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+            {isSignup ? "Create an account" : "Sign in to VoteRoute"}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
             {isSignup
-              ? "Sign up to save and protect your VoteRoute journey."
-              : "Sign in to access your dashboard, profile, and documents."}
+              ? "Save your voting checklist, documents, and readiness score."
+              : "Pick up your voting roadmap where you left off."}
           </p>
-        </div>
-
-        {/* Sign In / Sign Up Switcher */}
-        <div
-          className="mb-5 grid grid-cols-2 rounded-full border border-border bg-background p-1"
-          role="tablist"
-          aria-label="Authentication mode"
-        >
-          <Link
-            to="/login"
-            search={redirectTo ? { redirect: targetPath } : {}}
-            role="tab"
-            aria-selected={!isSignup}
-            className={`rounded-full py-2 text-center text-xs font-medium transition-colors ${
-              !isSignup
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Sign In
-          </Link>
-          <Link
-            to="/signup"
-            search={redirectTo ? { redirect: targetPath } : {}}
-            role="tab"
-            aria-selected={isSignup}
-            className={`rounded-full py-2 text-center text-xs font-medium transition-colors ${
-              isSignup
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Sign Up
-          </Link>
         </div>
 
         {!firebaseConfigured && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200"
+            className="mb-4 flex items-start gap-2 rounded-[8px] border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
-              Firebase environment variables are not configured. Set <code>VITE_FIREBASE_*</code> in{" "}
-              <code>.env</code> or Render Environment settings.
+              Firebase keys are missing. Set <code>VITE_FIREBASE_*</code> in <code>.env</code> or
+              Render Environment settings.
             </span>
           </div>
         )}
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {info && (
-          <div
-            role="status"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-leaf/40 bg-leaf/10 p-3 text-xs text-leaf"
-          >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{info}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {isSignup && (
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                Full Name <span className="font-normal">(optional)</span>
-              </span>
-              <div className="relative">
-                <User
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  type="text"
-                  autoComplete="name"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Shivansh Mishra"
-                  disabled={busy}
-                  className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none transition-colors focus:border-primary disabled:opacity-60"
-                />
-              </div>
-            </label>
-          )}
-
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Email Address
-            </span>
-            <div className="relative">
-              <Mail
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                disabled={busy}
-                className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none transition-colors focus:border-primary disabled:opacity-60"
-              />
-            </div>
-          </label>
-
-          <label className="block">
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Password</span>
-              {!isSignup && (
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={busy}
-                  className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
-                >
-                  {resetLoading ? "Sending..." : "Forgot password?"}
-                </button>
-              )}
-            </div>
-            <div className="relative">
-              <Lock
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <input
-                type={showPassword ? "text" : "password"}
-                autoComplete={isSignup ? "new-password" : "current-password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={isSignup ? "At least 6 characters" : "Enter your password"}
-                disabled={busy}
-                className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-10 text-sm outline-none transition-colors focus:border-primary disabled:opacity-60"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </label>
-
-          {isSignup && (
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                Confirm Password
-              </span>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter your password"
-                  disabled={busy}
-                  className="w-full rounded-xl border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none transition-colors focus:border-primary disabled:opacity-60"
-                />
-              </div>
-            </label>
-          )}
-
-          <button
-            type="submit"
-            disabled={busy || !firebaseConfigured}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-glow transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {isSignup ? "Create account" : "Sign in"}
-          </button>
-        </form>
-
-        <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-          <div className="h-px flex-1 bg-border" />
-          <span>or</span>
-          <div className="h-px flex-1 bg-border" />
-        </div>
-
+        {/* Primary SSO action */}
         <button
           type="button"
-          onClick={handleGoogleSignIn}
+          onClick={() => handleGoogleSignIn(false)}
           disabled={busy || !firebaseConfigured}
-          className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-[8px] border border-border bg-background px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
         >
           {googleLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
           ) : (
-            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -371,17 +192,164 @@ export function AuthCard({ mode, redirectTo }: AuthCardProps) {
           Continue with Google
         </button>
 
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          {isSignup ? "Already have an account? " : "New to VoteRoute? "}
-          <Link
-            to={isSignup ? "/login" : "/signup"}
-            search={redirectTo ? { redirect: targetPath } : {}}
-            className="font-medium text-primary hover:underline"
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+            or
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
+        {/* Calm inline feedback */}
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs leading-relaxed text-destructive"
           >
-            {isSignup ? "Sign in" : "Create an account"}
-          </Link>
-        </p>
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {notice && (
+          <div
+            role="status"
+            className="mb-4 flex items-start gap-2 rounded-[8px] border border-border bg-muted/60 px-3 py-2.5 text-xs leading-relaxed text-foreground"
+          >
+            {showRedirectHint ? (
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-leaf" aria-hidden />
+            )}
+            <div className="space-y-1">
+              <p>{notice}</p>
+              {showRedirectHint && (
+                <button
+                  type="button"
+                  onClick={() => handleGoogleSignIn(true)}
+                  disabled={busy}
+                  className="font-medium text-primary hover:underline disabled:opacity-60"
+                >
+                  Use full-page redirect instead →
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Email / password form */}
+        <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+          {isSignup && (
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-foreground/90">
+                Full name <span className="font-normal text-muted-foreground">(optional)</span>
+              </span>
+              <input
+                type="text"
+                autoComplete="name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Your full name"
+                disabled={busy}
+                className={inputClass}
+              />
+            </label>
+          )}
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium text-foreground/90">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              disabled={busy}
+              className={inputClass}
+            />
+          </label>
+
+          <label className="block">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground/90">Password</span>
+              {!isSignup && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={busy}
+                  className="text-xs text-muted-foreground hover:text-foreground hover:underline disabled:opacity-60"
+                >
+                  {resetLoading ? "Sending..." : "Forgot password?"}
+                </button>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isSignup ? "Minimum 6 characters" : "••••••••"}
+                disabled={busy}
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          </label>
+
+          {isSignup && (
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-foreground/90">
+                Confirm password
+              </span>
+              <input
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter password"
+                disabled={busy}
+                className={inputClass}
+              />
+            </label>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy || !firebaseConfigured}
+            className="mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {isSignup ? "Create account" : "Sign in"}
+          </button>
+        </form>
       </div>
+
+      {/* Subtle footer toggle outside card */}
+      <p className="mt-5 text-center text-[13px] text-muted-foreground">
+        {isSignup ? "Already have an account? " : "Don't have an account? "}
+        <Link
+          to={isSignup ? "/login" : "/signup"}
+          search={redirectTo ? { redirect: targetPath } : {}}
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          {isSignup ? "Sign in" : "Sign up"}
+        </Link>
+      </p>
     </div>
   );
 }

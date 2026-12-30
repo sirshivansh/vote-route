@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  MapPin,
   Menu,
   X,
   LayoutDashboard,
@@ -10,9 +9,7 @@ import {
   Gauge,
   HelpCircle,
   User,
-  LogIn,
   LogOut,
-  UserPlus,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -20,7 +17,6 @@ import type { UserProfile } from "@/lib/storage";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV = [
   { to: "/dashboard", key: "dashboard", icon: LayoutDashboard },
@@ -59,26 +55,21 @@ export function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 group min-w-0">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-glow shrink-0">
-            <span className="text-lg" aria-hidden>
-              🗳️
-            </span>
-          </div>
-          <div className="leading-tight min-w-0">
-            <div className="text-sm font-semibold tracking-tight truncate">
-              {t("common:app.name")}
-            </div>
-            <div className="text-[11px] text-muted-foreground truncate">
-              {t("common:app.tagline")}
-            </div>
-          </div>
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Brand */}
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-xs font-bold tracking-tight text-foreground">
+            VR
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            {t("common:app.name")}
+          </span>
         </Link>
 
+        {/* Primary nav */}
         {showNav && hasProfile && (
-          <nav className="hidden md:flex items-center gap-1 min-w-0">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 overflow-x-auto">
             {NAV.map((item) => {
               const active = location.pathname === item.to;
               return (
@@ -86,13 +77,13 @@ export function AppHeader({
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium transition-colors",
                     active
-                      ? "bg-primary-soft text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   )}
                 >
-                  <item.icon className="h-3.5 w-3.5" />
+                  <item.icon className="h-3.5 w-3.5 shrink-0" />
                   {t(`common:nav.${item.key}`)}
                 </Link>
               );
@@ -100,69 +91,58 @@ export function AppHeader({
           </nav>
         )}
 
-        <div className="flex items-center gap-2 min-w-0">
-          <LanguageSwitcher compact />
-          <ThemeToggle />
-          {profile && (
-            <Link
-              to="/profile"
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors min-w-0"
-              title={t("common:header.profileTitle")}
-            >
-              <MapPin className="h-3.5 w-3.5 text-saffron shrink-0" />
-              <span className="truncate max-w-[120px]">
-                {profile.city},{" "}
-                {t(`common:states.${profile.state}`, { defaultValue: profile.state })}
-              </span>
-            </Link>
-          )}
+        {/* Right controls — single clean theme toggle (inside LanguageSwitcher) + auth actions */}
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden sm:flex items-center">
+            <LanguageSwitcher compact />
+          </div>
+
+          <div className="hidden sm:block h-4 w-px bg-border" aria-hidden="true" />
 
           {!authLoading && isAuthenticated && user && (
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="hidden sm:flex items-center gap-2">
               <Link
                 to="/profile"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors min-w-0"
+                className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] border border-border bg-card px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
                 title={user.email || userLabel}
               >
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt=""
-                    className="h-4 w-4 rounded-full object-cover shrink-0"
+                    className="h-4 w-4 shrink-0 rounded-full object-cover"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 )}
-                <span className="truncate max-w-[120px]">{userLabel}</span>
+                <span className="max-w-[120px] truncate">{userLabel}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-border bg-background px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
                 aria-label="Sign out"
                 title="Sign out"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden lg:inline">Sign out</span>
               </button>
             </div>
           )}
 
           {!authLoading && !isAuthenticated && (
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="hidden sm:flex items-center gap-2">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] border border-border bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
               >
-                <LogIn className="h-3.5 w-3.5" />
                 Sign in
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-foreground px-3 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
               >
-                <UserPlus className="h-3.5 w-3.5" />
                 Sign up
               </Link>
             </div>
@@ -170,8 +150,9 @@ export function AppHeader({
 
           {showNav && (
             <button
+              type="button"
               onClick={() => setOpen((v) => !v)}
-              className="md:hidden grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+              className="md:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={open ? t("common:header.menuClose") : t("common:header.menuOpen")}
             >
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -180,9 +161,13 @@ export function AppHeader({
         </div>
       </div>
 
+      {/* Mobile menu */}
       {open && showNav && (
-        <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-md animate-fade-in">
-          <nav className="mx-auto max-w-6xl px-4 py-2 grid grid-cols-2 gap-1">
+        <div className="md:hidden border-t border-border bg-background px-4 py-3">
+          <div className="mb-3 flex items-center justify-between sm:hidden">
+            <LanguageSwitcher compact />
+          </div>
+          <nav className="grid gap-1">
             {hasProfile &&
               NAV.map((item) => {
                 const active = location.pathname === item.to;
@@ -192,25 +177,28 @@ export function AppHeader({
                     to={item.to}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-colors",
+                      "flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm transition-colors",
                       active
-                        ? "bg-primary-soft text-primary font-medium"
-                        : "text-muted-foreground hover:bg-muted",
+                        ? "bg-muted font-medium text-foreground"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
-                    <item.icon className="h-4 w-4" />
+                    <item.icon className="h-4 w-4 shrink-0" />
                     {t(`common:nav.${item.key}`)}
                   </Link>
                 );
               })}
+
+            <div className="my-1 h-px bg-border" />
+
             {isAuthenticated && user ? (
               <>
                 <Link
                   to="/profile"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted"
+                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-foreground hover:bg-muted"
                 >
-                  <User className="h-4 w-4" />
+                  <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <span className="truncate">{userLabel}</span>
                 </Link>
                 <button
@@ -219,41 +207,41 @@ export function AppHeader({
                     setOpen(false);
                     handleSignOut();
                   }}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 text-left"
+                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4 shrink-0" />
                   Sign out
                 </button>
               </>
             ) : (
-              <>
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                  className="inline-flex h-9 items-center justify-center rounded-[8px] border border-border bg-background text-sm font-medium text-foreground hover:bg-muted"
                 >
-                  <LogIn className="h-4 w-4" />
                   Sign in
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground"
+                  className="inline-flex h-9 items-center justify-center rounded-[8px] bg-foreground text-sm font-medium text-background hover:opacity-90"
                 >
-                  <UserPlus className="h-4 w-4" />
                   Sign up
                 </Link>
-              </>
+              </div>
             )}
+
             {onReset && hasProfile && (
               <button
+                type="button"
                 onClick={() => {
                   setOpen(false);
                   onReset();
                 }}
-                className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 text-left"
+                className="mt-1 flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 shrink-0" />
                 {t("common:header.resetEverything")}
               </button>
             )}
