@@ -69,6 +69,7 @@ import {
   isPopupClosedError,
   shouldFallbackToRedirect,
   signInWithGoogle,
+  initSession,
 } from "./firebase";
 
 describe("Firebase Service", () => {
@@ -157,5 +158,12 @@ describe("Firebase Service", () => {
     expect(result).toBeNull();
     expect(signInWithPopup).not.toHaveBeenCalled();
     expect(signInWithRedirect).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves an existing signed-in session instead of calling signInAnonymously", async () => {
+    const { signInAnonymously } = await import("firebase/auth");
+    const user = await initSession();
+    expect(user?.uid).toBe("test-user-123");
+    expect(signInAnonymously).not.toHaveBeenCalled();
   });
 });

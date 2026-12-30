@@ -290,10 +290,13 @@ export { onAuthStateChanged };
 export type { User };
 
 /**
- * Initialize anonymous session for tracking.
- * Firebase Anonymous Auth enables secure Firestore writes without requiring user credentials.
+ * Initialize anonymous session for tracking ONLY when no user is already signed in.
+ * Never overwrites an existing Email/Password or Google session.
  */
 export async function initSession() {
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
   try {
     const userCredential = await signInAnonymously(auth);
     logger.info("🔐 Auth", `Anonymously signed in: ${userCredential.user.uid}`);

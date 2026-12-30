@@ -18,6 +18,7 @@ import { getNextStep } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 import type { Decision } from "@/ai/predictor";
 import { logInteraction, initSession } from "@/services/firebase";
+import { useAuth } from "@/lib/auth";
 import { trackAIInteraction } from "@/services/analytics";
 import { StatusPanel } from "@/components/StatusPanel";
 import { MetricsPanel } from "@/components/MetricsPanel";
@@ -71,6 +72,7 @@ function saveHistory(msgs: Msg[]) {
 
 function AssistantPage() {
   const { profile, hydrated, setProfile } = useProfile();
+  const { loading: authLoading } = useAuth();
   const [completed, setCompleted] = useState<string[]>([]);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -82,12 +84,15 @@ function AssistantPage() {
   useEffect(() => {
     setCompleted(getCompleted());
     setMessages(loadHistory());
+  }, []);
 
-    // Initialize Firebase Session
+  useEffect(() => {
+    if (authLoading) return;
+    // Wait for persisted auth hydration so anonymous fallback never overwrites a real session.
     initSession().then(() => {
       logger.info("☁️ System", "Assistant ready for interaction");
     });
-  }, []);
+  }, [authLoading]);
 
   useEffect(() => {
     saveHistory(messages);
