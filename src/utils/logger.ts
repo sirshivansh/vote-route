@@ -6,12 +6,7 @@
  */
 
 type LogCategory =
-  | "🔥 Firestore"
-  | "🤖 AI Decision"
-  | "☁️ System"
-  | "🔐 Auth"
-  | "⚡ Performance"
-  | "📊 Analytics";
+  "🔥 Firestore" | "🤖 AI Decision" | "☁️ System" | "🔐 Auth" | "⚡ Performance" | "📊 Analytics";
 
 export const logger = {
   /** Log an informational message with optional metadata. */

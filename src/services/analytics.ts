@@ -17,12 +17,16 @@ export interface AnalyticsEvent {
  * @param metadata - Additional context for the event.
  */
 export async function trackEvent(event: string, metadata: Record<string, unknown> = {}) {
+  if (!db) {
+    logger.info("📊 Analytics", `Event skipped (Firebase not configured): ${event}`);
+    return;
+  }
   try {
     await addDoc(collection(db, "analytics_events"), {
       event,
       metadata,
       timestamp: serverTimestamp(),
-      userId: auth.currentUser?.uid || "anonymous",
+      userId: auth?.currentUser?.uid || "anonymous",
       sessionId: typeof window !== "undefined" ? window.sessionStorage.getItem("vr:sid") : null,
       url: typeof window !== "undefined" ? window.location.pathname : null,
     });

@@ -1,4 +1,4 @@
-import { initializeApp } from "firebase/app";
+import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -12,11 +12,18 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   onAuthStateChanged,
+  type Auth,
   type User,
 } from "firebase/auth";
-import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp,
+  type Firestore,
+} from "firebase/firestore";
 import { getAnalytics, logEvent, isSupported } from "firebase/analytics";
-import { getRemoteConfig, fetchAndActivate } from "firebase/remote-config";
+import { getRemoteConfig, fetchAndActivate, type RemoteConfig } from "firebase/remote-config";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import { getPerformance } from "firebase/performance";
 import type { Analytics } from "firebase/analytics";
@@ -38,13 +45,26 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+// Initialize Firebase gracefully so missing env vars do not crash app boot
+let app: FirebaseApp | null = null;
+export let auth: Auth | null = null;
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
-export const db = getFirestore(app);
-export const remoteConfig = getRemoteConfig(app);
+export let db: Firestore | null = null;
+export let remoteConfig: RemoteConfig | null = null;
+
+try {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  remoteConfig = getRemoteConfig(app);
+} catch (error) {
+  logger.info(
+    "☁️ System",
+    "Firebase not initialized (missing or invalid VITE_FIREBASE_* env vars)",
+    { error: error instanceof Error ? error.message : String(error) },
+  );
+}
 
 /**
  * Returns true when the core Firebase client env vars are configured.
@@ -68,35 +88,38 @@ export function isFirebaseConfigured(): boolean {
 // Initialize Analytics only on the client
 export let analytics: Analytics | null = null;
 
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && app && isFirebaseConfigured()) {
+  const initializedApp = app;
   isSupported().then((supported) => {
     if (supported) {
-      analytics = getAnalytics(app);
+      analytics = getAnalytics(initializedApp);
       logger.info("🔥 Firestore", "Analytics initialized");
     }
   });
 
   // Initialize Firebase Performance Monitoring (automatic page load + network traces)
   try {
-    getPerformance(app);
+    getPerformance(initializedApp);
     logger.info("☁️ System", "Firebase Performance Monitoring initialized");
   } catch {
     logger.info("☁️ System", "Performance Monitoring not available in this environment");
   }
 
   // Initialize Remote Config with defaults
-  remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
-  remoteConfig.defaultConfig = {
-    show_beta_assistant: true,
-    announcement_banner: "VoteRoute 1.1.0 is live! AI Assistant now with multi-turn memory.",
-  };
-  fetchAndActivate(remoteConfig)
-    .then(() => {
-      logger.info("☁️ System", "Remote Config activated");
-    })
-    .catch((err) => {
-      logger.error("☁️ System", "Remote Config failed to fetch", err);
-    });
+  if (remoteConfig) {
+    remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
+    remoteConfig.defaultConfig = {
+      show_beta_assistant: true,
+      announcement_banner: "VoteRoute 1.1.0 is live! AI Assistant now with multi-turn memory.",
+    };
+    fetchAndActivate(remoteConfig)
+      .then(() => {
+        logger.info("☁️ System", "Remote Config activated");
+      })
+      .catch((err) => {
+        logger.error("☁️ System", "Remote Config failed to fetch", err);
+      });
+  }
 }
 
 /**
@@ -168,11 +191,18 @@ export function isProviderDisabledError(error: unknown): boolean {
   return getFirebaseErrorCode(error) === "auth/operation-not-allowed";
 }
 
+function requireAuth(): Auth {
+  if (!auth) {
+    throw new Error("Firebase is not configured. Set VITE_FIREBASE_* in your environment.");
+  }
+  return auth;
+}
+
 /**
  * Sign in an existing user with email and password.
  */
 export async function signInWithEmail(email: string, password: string): Promise<User> {
-  const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const credential = await signInWithEmailAndPassword(requireAuth(), email.trim(), password);
   logger.info("🔐 Auth", `Email sign-in succeeded: ${credential.user.uid}`);
   return credential.user;
 }
@@ -185,7 +215,7 @@ export async function signUpWithEmail(
   password: string,
   displayName?: string,
 ): Promise<User> {
-  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const credential = await createUserWithEmailAndPassword(requireAuth(), email.trim(), password);
   const trimmedName = displayName?.trim();
   if (trimmedName) {
     await updateProfile(credential.user, { displayName: trimmedName });
@@ -230,20 +260,21 @@ export function isPopupClosedError(error: unknown): boolean {
 export async function signInWithGoogle(options?: {
   forceRedirect?: boolean;
 }): Promise<User | null> {
+  const activeAuth = requireAuth();
   if (options?.forceRedirect || isLikelyMobileOrRestrictedBrowser()) {
     logger.info("🔐 Auth", "Using Google signInWithRedirect flow");
-    await signInWithRedirect(auth, googleProvider);
+    await signInWithRedirect(activeAuth, googleProvider);
     return null;
   }
 
   try {
-    const credential = await signInWithPopup(auth, googleProvider);
+    const credential = await signInWithPopup(activeAuth, googleProvider);
     logger.info("🔐 Auth", `Google sign-in succeeded: ${credential.user.uid}`);
     return credential.user;
   } catch (error) {
     if (shouldFallbackToRedirect(error)) {
       logger.info("🔐 Auth", "Google popup blocked/unsupported; falling back to redirect");
-      await signInWithRedirect(auth, googleProvider);
+      await signInWithRedirect(activeAuth, googleProvider);
       return null;
     }
     throw error;
@@ -254,6 +285,7 @@ export async function signInWithGoogle(options?: {
  * Complete a pending Google redirect sign-in (if the user just returned from redirect).
  */
 export async function completeGoogleRedirect(): Promise<User | null> {
+  if (!auth) return null;
   const result = await getRedirectResult(auth);
   if (result?.user) {
     logger.info("🔐 Auth", `Google redirect sign-in succeeded: ${result.user.uid}`);
@@ -266,7 +298,7 @@ export async function completeGoogleRedirect(): Promise<User | null> {
  * Send a password reset email.
  */
 export async function sendPasswordReset(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email.trim());
+  await sendPasswordResetEmail(requireAuth(), email.trim());
   logger.info("🔐 Auth", `Password reset email sent to ${email.trim()}`);
 }
 
@@ -274,6 +306,7 @@ export async function sendPasswordReset(email: string): Promise<void> {
  * Sign out the current user.
  */
 export async function signOutUser(): Promise<void> {
+  if (!auth) return;
   await signOut(auth);
   logger.info("🔐 Auth", "User signed out");
 }
@@ -286,6 +319,9 @@ export type { User };
  * Never overwrites an existing Email/Password or Google session.
  */
 export async function initSession() {
+  if (!auth) {
+    return null;
+  }
   if (auth.currentUser) {
     return auth.currentUser;
   }
@@ -305,12 +341,13 @@ export async function initSession() {
  * @param decision - The AI engine's structured decision output.
  */
 export async function logInteraction(query: string, decision: Decision) {
+  if (!db) return;
   try {
     const docRef = await addDoc(collection(db, "interactions"), {
       query,
       decision,
       timestamp: serverTimestamp(),
-      userId: auth.currentUser?.uid || "anonymous",
+      userId: auth?.currentUser?.uid || "anonymous",
     });
     logger.info("🔥 Firestore", `Interaction logged with ID: ${docRef.id}`);
   } catch (error) {
@@ -323,7 +360,7 @@ export async function logInteraction(query: string, decision: Decision) {
  * Initialize Firebase Cloud Messaging for notifications.
  */
 export async function initNotifications() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !app || !isFirebaseConfigured()) return;
   try {
     const messaging = getMessaging(app);
     const token = await getToken(messaging, {
@@ -353,7 +390,7 @@ export function getSystemStatus() {
   return {
     firebase: !!app,
     firestore: !!db,
-    auth: !!auth.currentUser,
+    auth: !!auth?.currentUser,
     remoteConfig: !!remoteConfig,
     aiCloud:
       !!import.meta.env.VITE_GEMINI_API_KEY &&

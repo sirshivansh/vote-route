@@ -42,6 +42,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const firebaseConfigured = useMemo(() => isFirebaseConfigured(), []);
 
   useEffect(() => {
+    if (!firebaseConfigured || !auth) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);

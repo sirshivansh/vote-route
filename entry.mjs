@@ -4,11 +4,14 @@ import { dirname, resolve, join, extname, sep } from "node:path";
 import { createReadStream, existsSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const serverPath = resolve(__dirname, "./dist/server/server.js");
+const nitroServerPath = resolve(__dirname, "./dist/server/index.mjs");
+const serverPath = existsSync(nitroServerPath)
+  ? nitroServerPath
+  : resolve(__dirname, "./dist/server/server.js");
 const serverUrl = pathToFileURL(serverPath).href;
 const clientPath = resolve(__dirname, "./dist/client");
 
-const port = process.env.PORT || 8080;
+const port = process.env.PORT || 3000;
 const host = "0.0.0.0";
 
 /** @type {((req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => void) | null} */
@@ -102,7 +105,6 @@ const server = createServer((req, res) => {
   // 4. Run the App (Universal Web Adapter)
   // PRODUCTION SECURITY HEADERS
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-XSS-Protection", "1; mode=block");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
